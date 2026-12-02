@@ -16,8 +16,8 @@ android {
     defaultConfig {
         applicationId = "com.idiotfrogs.memoryseal"
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.0.11"
+        versionCode = 100
+        versionName = "1.0.0"
 
         vectorDrawables {
             useSupportLibrary = true
