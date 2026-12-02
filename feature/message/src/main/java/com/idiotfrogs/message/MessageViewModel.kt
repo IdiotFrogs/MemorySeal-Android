@@ -2,6 +2,9 @@ package com.idiotfrogs.message
 
 import androidx.compose.runtime.Immutable
 import com.idiotfrogs.analytics.AnalyticsTracker
+import com.idiotfrogs.analytics.CrashOperation
+import com.idiotfrogs.analytics.CrashStep
+import com.idiotfrogs.analytics.CrashlyticsTracker
 import com.idiotfrogs.domain.usecase.timecapsule.CreateTimeCapsuleContentUseCase
 import com.idiotfrogs.domain.usecase.timecapsule.DeleteTimeCapsuleContentUseCase
 import com.idiotfrogs.domain.usecase.timecapsule.GetMyTimeCapsuleContentUseCase
@@ -29,6 +32,7 @@ class MessageViewModel @AssistedInject constructor(
     private val modifyTimeCapsuleContentUseCase: ModifyTimeCapsuleContentUseCase,
     private val deleteTimeCapsuleContentUseCase: DeleteTimeCapsuleContentUseCase,
     private val analyticsTracker: AnalyticsTracker,
+    private val crashlyticsTracker: CrashlyticsTracker,
 ) : BaseViewModel<MessageUiState, MessageSideEffect, MessageAction>() {
 
     override val container: Container<MessageUiState, MessageSideEffect> = container(
@@ -65,6 +69,7 @@ class MessageViewModel @AssistedInject constructor(
         files: List<File>
     ) {
         safeLaunch {
+            crashlyticsTracker.setOperationStep(CrashOperation.ADD_MESSAGE, CrashStep.SUBMIT)
             intent { reduce { state.copy(isLoading = true) } }
 
             createTimeCapsuleContentUseCase(
@@ -73,7 +78,9 @@ class MessageViewModel @AssistedInject constructor(
                 files = files
             ).onSuccess {
                 analyticsTracker.messageAdded(if (files.isEmpty()) "text" else "image")
+                crashlyticsTracker.setOperationStep(CrashOperation.ADD_MESSAGE, CrashStep.REFRESH)
                 getMyTimeCapsuleContentUseCase(capsuleId).onSuccess { contents ->
+                    crashlyticsTracker.setOperationStep(CrashOperation.ADD_MESSAGE, CrashStep.COMPLETE)
                     intent {
                         reduce {
                             state.copy(
@@ -83,11 +90,13 @@ class MessageViewModel @AssistedInject constructor(
                         }
                     }
                 }.onFailure {
+                    crashlyticsTracker.setOperationStep(CrashOperation.ADD_MESSAGE, CrashStep.REFRESH_FAILED)
                     intent { reduce { state.copy(isLoading = false) } }
                     showErrorToast()
                 }
                 RefreshSideEffect.tryEmit(RefreshEvent.Detail(capsuleId))
             }.onFailure {
+                crashlyticsTracker.setOperationStep(CrashOperation.ADD_MESSAGE, CrashStep.FAILED)
                 intent { reduce { state.copy(isLoading = false) } }
                 showErrorToast()
             }
