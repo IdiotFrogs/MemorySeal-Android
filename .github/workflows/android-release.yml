@@ -1,0 +1,158 @@
+name: Google Play Release
+
+on:
+  pull_request:
+    branches: [release]
+    types: [opened, reopened, synchronize, edited]
+  push:
+    branches: [release]
+
+permissions:
+  contents: read
+
+jobs:
+  notes:
+    name: Validate Play release notes
+    if: ${{ github.event_name == 'pull_request' || (!github.event.created && !github.event.deleted) }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      text: ${{ steps.extract.outputs.text }}
+    steps:
+      - name: Extract release notes
+        id: extract
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+          from uuid import uuid4
+
+          event = json.loads(
+              Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")
+          )
+
+          if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+              pr = event["pull_request"]
+          else:
+              repo = os.environ["GITHUB_REPOSITORY"]
+              sha = event["after"]
+              pulls = json.loads(subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/commits/{sha}/pulls"], text=True,
+              ))
+              matched = [
+                  item for item in pulls
+                  if item["base"]["ref"] == "release"
+                  and item["merge_commit_sha"] == sha
+                  and item["merged_at"]
+              ]
+              if len(matched) != 1:
+                  raise SystemExit("Expected one merged release PR for this commit.")
+              pr = matched[0]
+
+          section = re.search(
+              r"^## Google Play 출시 노트[ \t]*\r?\n(.*?)(?=^##[ \t]+|\Z)",
+              pr["body"] or "",
+              re.MULTILINE | re.DOTALL,
+          )
+          notes = section.group(1).strip() if section else ""
+          if not 1 <= len(notes) <= 500:
+              raise SystemExit("Write 1–500 characters below '## Google Play 출시 노트'.")
+
+          delimiter = uuid4().hex
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"text<<{delimiter}\n{notes}\n{delimiter}\n")
+          PY
+
+  submit:
+    name: Submit production release to Play
+    needs: notes
+    if: ${{ github.event_name == 'push' && !github.event.created && !github.event.deleted }}
+    runs-on: ubuntu-latest
+    environment: play-production
+    concurrency:
+      group: google-play-production
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify release commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build signed production AAB
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 }}
+          ANDROID_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${LOCAL_PROPERTIES:?Missing LOCAL_PROPERTIES}"
+          : "${GOOGLE_SERVICES_JSON:?Missing GOOGLE_SERVICES_JSON}"
+          : "${KEYSTORE_B64:?Missing Android upload keystore}"
+          : "${ANDROID_UPLOAD_STORE_PASSWORD:?Missing keystore password}"
+          : "${ANDROID_UPLOAD_KEY_ALIAS:?Missing key alias}"
+          : "${ANDROID_UPLOAD_KEY_PASSWORD:?Missing key password}"
+
+          umask 077
+          printf '%s' "$LOCAL_PROPERTIES" > local.properties
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          export ANDROID_UPLOAD_KEYSTORE="$RUNNER_TEMP/play-upload.jks"
+          trap 'rm -f "$ANDROID_UPLOAD_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$ANDROID_UPLOAD_KEYSTORE"
+          ./gradlew --no-configuration-cache :app:bundleProdRelease
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install GPC
+        run: npm install --global @gpc-cli/cli@1.2.0
+
+      - name: Upload AAB and submit for review
+        env:
+          GPC_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_NOTES: ${{ needs.notes.outputs.text }}
+        run: |
+          set -euo pipefail
+          : "${GPC_SERVICE_ACCOUNT:?Missing Play service account}"
+          : "${PLAY_NOTES:?Missing release notes}"
+
+          aab=app/build/outputs/bundle/prodRelease/app-prod-release.aab
+          test -s "$aab"
+          notes_dir="$RUNNER_TEMP/play-notes"
+          mkdir -p "$notes_dir"
+          printf '%s\n' "$PLAY_NOTES" > "$notes_dir/ko-KR.txt"
+
+          result="$RUNNER_TEMP/play-result.json"
+          gpc releases upload "$aab" \
+            --app com.idiotfrogs.memoryseal \
+            --track production \
+            --status completed \
+            --notes-dir "$notes_dir" \
+            --error-if-in-review \
+            --output json > "$result"
+
+          jq -er '
+            select(.track == "production" and .status == "completed" and .versionCode != null
+              and .reviewPending != true and .reviewSkipped != true and .validateOnly != true)
+            | "Google Play review submitted · versionCode=\(.versionCode)"
+          ' "$result" >> "$GITHUB_STEP_SUMMARY"
