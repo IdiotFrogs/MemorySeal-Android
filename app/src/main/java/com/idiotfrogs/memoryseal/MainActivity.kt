@@ -189,9 +189,6 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
-            mainViewModel.onLauncherEntry()
-        }
         handlePush(intent)
         handleAppLink(intent)
     }

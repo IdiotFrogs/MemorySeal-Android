@@ -1,9 +1,6 @@
 package com.idiotfrogs.create
 
 import com.idiotfrogs.analytics.AnalyticsTracker
-import com.idiotfrogs.analytics.CrashOperation
-import com.idiotfrogs.analytics.CrashStep
-import com.idiotfrogs.analytics.CrashlyticsTracker
 import com.idiotfrogs.domain.usecase.timecapsule.CreateTimeCapsuleUseCase
 import com.idiotfrogs.model.timecapsule.TimeCapsuleCreateRequest
 import com.idiotfrogs.model.timecapsule.TimeCapsuleCreateResponse
@@ -21,7 +18,6 @@ import javax.inject.Inject
 class CreateViewModel @Inject constructor(
     private val createTimeCapsuleUseCase: CreateTimeCapsuleUseCase,
     private val analyticsTracker: AnalyticsTracker,
-    private val crashlyticsTracker: CrashlyticsTracker,
 ) : BaseViewModel<CreateUiState, CreateSideEffect, CreateAction>() {
     override val container: Container<CreateUiState, CreateSideEffect> = container(CreateUiState())
 
@@ -40,7 +36,6 @@ class CreateViewModel @Inject constructor(
         mainImage: File
     ) {
         safeLaunch {
-            crashlyticsTracker.setOperationStep(CrashOperation.CREATE_CAPSULE, CrashStep.SUBMIT)
             intent { reduce { state.copy(isLoading = true) } }
 
             val request = TimeCapsuleCreateRequest(
@@ -52,10 +47,8 @@ class CreateViewModel @Inject constructor(
             result.onSuccess { response ->
                 analyticsTracker.ticketCreated()
                 RefreshSideEffect.tryEmit(RefreshEvent.Home)
-                crashlyticsTracker.setOperationStep(CrashOperation.CREATE_CAPSULE, CrashStep.OPEN_DETAIL)
                 intent { postSideEffect(CreateSideEffect.NavigateToDetail(response)) }
             }.onFailure {
-                crashlyticsTracker.setOperationStep(CrashOperation.CREATE_CAPSULE, CrashStep.FAILED)
                 intent { reduce { state.copy(isLoading = false) } }
                 showErrorToast()
             }

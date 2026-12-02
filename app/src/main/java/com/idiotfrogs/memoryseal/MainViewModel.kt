@@ -4,10 +4,6 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.idiotfrogs.analytics.CrashOperation
-import com.idiotfrogs.analytics.CrashStep
-import com.idiotfrogs.analytics.CrashlyticsTracker
-import com.idiotfrogs.analytics.EntrySource
 import com.idiotfrogs.app_link.AppLink
 import com.idiotfrogs.app_link.AppLinkManager
 import com.idiotfrogs.app_link.JoinInviteResult
@@ -28,7 +24,6 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val appLinkManager: AppLinkManager,
-    private val crashlyticsTracker: CrashlyticsTracker,
 ) : ViewModel() {
     private val _event = MutableSharedFlow<MainEvent>()
     val event = _event.asSharedFlow()
@@ -40,14 +35,6 @@ class MainViewModel @Inject constructor(
         PENDING_INVITE_CAPSULE_ID_KEY,
         null,
     )
-
-    init {
-        val entrySource = savedStateHandle.get<EntrySource>(ENTRY_SOURCE_KEY) ?: EntrySource.LAUNCHER
-        crashlyticsTracker.setEntrySource(entrySource)
-        if (pendingInviteCapsuleId.value != null) {
-            crashlyticsTracker.setOperationStep(CrashOperation.JOIN_INVITE, CrashStep.LINK_RECEIVED)
-        }
-    }
 
     fun collectAppSideEffect() {
         viewModelScope.launch {
@@ -74,17 +61,12 @@ class MainViewModel @Inject constructor(
             else -> return
         }
 
-        recordEntrySource(EntrySource.PUSH)
         _navigationEvent.trySend(event)
     }
-
-    fun onLauncherEntry() = recordEntrySource(EntrySource.LAUNCHER)
 
     fun onAppLinkReceived(uri: Uri) {
         when (val appLink = appLinkManager.parseAppLink(uri)) {
             is AppLink.Invite -> {
-                recordEntrySource(EntrySource.INVITE_LINK)
-                crashlyticsTracker.setOperationStep(CrashOperation.JOIN_INVITE, CrashStep.LINK_RECEIVED)
                 savedStateHandle[PENDING_INVITE_CAPSULE_ID_KEY] = appLink.capsuleId
             }
             null -> Unit
@@ -95,11 +77,9 @@ class MainViewModel @Inject constructor(
         val capsuleId = pendingInviteCapsuleId.value ?: return
         viewModelScope.launch {
             try {
-                crashlyticsTracker.setOperationStep(CrashOperation.JOIN_INVITE, CrashStep.SUBMIT)
                 val result = appLinkManager.joinInvite(capsuleId)
 
                 if (result.isFailure) {
-                    crashlyticsTracker.setOperationStep(CrashOperation.JOIN_INVITE, CrashStep.FAILED)
                     clearPendingInvite()
                     _event.emit(MainEvent.ShowToast(INVITE_FAILURE_MESSAGE))
                     return@launch
@@ -115,7 +95,6 @@ class MainViewModel @Inject constructor(
                     }
                 }
             } catch (_: LoginRequiredException) {
-                crashlyticsTracker.setOperationStep(CrashOperation.JOIN_INVITE, CrashStep.AWAITING_LOGIN)
                 _event.emit(MainEvent.NavigateToLogin)
             }
         }
@@ -127,7 +106,6 @@ class MainViewModel @Inject constructor(
     ) {
         clearPendingInvite()
         RefreshSideEffect.tryEmit(RefreshEvent.Home)
-        crashlyticsTracker.setOperationStep(CrashOperation.JOIN_INVITE, CrashStep.OPEN_DETAIL)
         _navigationEvent.send(
             MainNavigationEvent.NavigateToDetail(
                 capsuleId = capsuleId,
@@ -140,13 +118,7 @@ class MainViewModel @Inject constructor(
         savedStateHandle[PENDING_INVITE_CAPSULE_ID_KEY] = null
     }
 
-    private fun recordEntrySource(source: EntrySource) {
-        savedStateHandle[ENTRY_SOURCE_KEY] = source
-        crashlyticsTracker.setEntrySource(source)
-    }
-
     companion object {
-        private const val ENTRY_SOURCE_KEY = "entrySource"
         private const val PENDING_INVITE_CAPSULE_ID_KEY = "pendingInviteCapsuleId"
         private const val ALREADY_CONTRIBUTOR_MESSAGE = "이미 참여한 타임캡슐이에요."
         private const val INVITE_FAILURE_MESSAGE = "타임캡슐 참여에 실패했어요. 다시 시도해 주세요."
