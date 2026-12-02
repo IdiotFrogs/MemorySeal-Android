@@ -5,6 +5,7 @@ plugins {
     id("convention.android.hilt")
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 android {
