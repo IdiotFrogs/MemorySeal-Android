@@ -23,6 +23,19 @@ android {
             dimension = "server"
         }
     }
+
+    providers.environmentVariable("ANDROID_UPLOAD_KEYSTORE").orNull?.let { keystorePath ->
+        val playUpload = signingConfigs.create("playUpload") {
+            storeFile = file(keystorePath)
+            storePassword = providers.environmentVariable("ANDROID_UPLOAD_STORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("ANDROID_UPLOAD_KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("ANDROID_UPLOAD_KEY_PASSWORD").get()
+        }
+
+        buildTypes.named("release") {
+            signingConfig = playUpload
+        }
+    }
 }
 
 androidComponents {
