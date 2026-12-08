@@ -93,12 +93,12 @@ fun DetailRoute(
 ) {
     val navigator = LocalComposeMSNavigator.current
     val uiState by viewModel.collectAsState()
-    var showToast by remember { mutableStateOf(false) }
+    var toastState by remember { mutableStateOf(DetailScreenActionState.IDLE) }
 
-    LaunchedEffect(showToast) {
-        if (!showToast) return@LaunchedEffect
+    LaunchedEffect(toastState) {
+        if (toastState == DetailScreenActionState.IDLE) return@LaunchedEffect
         delay(2000L)
-        showToast = false
+        toastState = DetailScreenActionState.IDLE
     }
 
     viewModel.collectSideEffect { event ->
@@ -115,7 +115,7 @@ fun DetailRoute(
             )
             is DetailSideEffect.NavigateToWatering -> navigator.navigate(Routes.Watering(event.id))
             is DetailSideEffect.NavigateToOpen -> navigator.replace(Routes.Open(event.id))
-            DetailSideEffect.ShowToast -> showToast = true
+            is DetailSideEffect.ShowToast -> toastState = event.state
         }
     }
 
@@ -124,7 +124,7 @@ fun DetailRoute(
             DetailScreen(
                 data = data,
                 capsuleId = capsuleId,
-                showToast = showToast,
+                toastState = toastState,
                 onAction = viewModel::onAction,
             )
         }
@@ -138,7 +138,7 @@ fun DetailRoute(
 fun DetailScreen(
     data: TimeCapsuleData,
     capsuleId: Long,
-    showToast: Boolean,
+    toastState: DetailScreenActionState,
     todayEpochDay: Long? = null,
     onAction: (DetailAction) -> Unit,
 ) {
@@ -200,7 +200,7 @@ fun DetailScreen(
     }
 
     Box {
-        if (showToast) {
+        if (toastState != DetailScreenActionState.IDLE) {
             MSToast(
                 modifier = Modifier
                     .padding(horizontal = 20.dp)
@@ -210,14 +210,20 @@ fun DetailScreen(
                     .zIndex(1f),
                 hazeState = hazeState,
             ) {
-                Image(
-                    painter = painterResource(R.drawable.img_friend_reject),
-                    contentDescription = "알림",
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(Modifier.width(8.dp))
+                if (toastState == DetailScreenActionState.BURY_FAILED) {
+                    Image(
+                        painter = painterResource(R.drawable.img_friend_reject),
+                        contentDescription = "알림",
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                }
                 MSText(
-                    text = "티켓 묻기에 실패했어요.",
+                    text = if (toastState == DetailScreenActionState.ALREADY_BURIED) {
+                        "이미 묻은 타임캡슐에는 추억을 남길 수 없어요."
+                    } else {
+                        "티켓 묻기에 실패했어요."
+                    },
                     color = MSTheme.color.white,
                 )
             }
@@ -656,7 +662,7 @@ fun DetailScreenPreview() {
         DetailScreen(
             data = detailPreviewData(LocalContext.current.packageName, TimeCapsuleStatus.BEFOREBURIED),
             capsuleId = 0L,
-            showToast = false,
+            toastState = DetailScreenActionState.IDLE,
             onAction = {},
         )
     }
@@ -670,7 +676,7 @@ private fun DetailScreenBuriedPreview() {
         DetailScreen(
             data = detailPreviewData(LocalContext.current.packageName, TimeCapsuleStatus.BURIED),
             capsuleId = 1L,
-            showToast = false,
+            toastState = DetailScreenActionState.IDLE,
             todayEpochDay = LocalDate(2027, 8, 13).toEpochDays(),
             onAction = {},
         )
@@ -685,7 +691,7 @@ private fun DetailScreenOpenedPreview() {
         DetailScreen(
             data = detailPreviewData(LocalContext.current.packageName, TimeCapsuleStatus.OPENED),
             capsuleId = 1L,
-            showToast = false,
+            toastState = DetailScreenActionState.IDLE,
             onAction = {},
         )
     }
@@ -744,7 +750,7 @@ private fun DetailScreenWateringToastPreview() {
         DetailScreen(
             data = detailPreviewData(LocalContext.current.packageName, TimeCapsuleStatus.BURIED),
             capsuleId = 1L,
-            showToast = true,
+            toastState = DetailScreenActionState.BURY_FAILED,
             todayEpochDay = LocalDate(2027, 8, 13).toEpochDays(),
             onAction = {},
         )
