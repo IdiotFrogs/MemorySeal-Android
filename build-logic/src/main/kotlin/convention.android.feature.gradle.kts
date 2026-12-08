@@ -3,6 +3,7 @@ import com.idiotfrogs.memoryseal.configureComposeAndroid
 plugins {
     id("convention.android.library")
     id("convention.android.hilt")
+    id("convention.android.screenshots")
     kotlin("plugin.compose")
 }
 

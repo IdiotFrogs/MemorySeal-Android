@@ -17,3 +17,4 @@ local.properties
 /.gradle
 .kotlin/
 /app/**/google-services.json
+**/src/test/screenshots/
