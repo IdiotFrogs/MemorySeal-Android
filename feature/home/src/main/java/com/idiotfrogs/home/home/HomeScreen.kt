@@ -24,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -32,10 +33,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.idiotfrogs.designsystem.component.MSDim
@@ -44,19 +48,16 @@ import com.idiotfrogs.designsystem.component.MSText
 import com.idiotfrogs.designsystem.component.MSTitleDialog
 import com.idiotfrogs.designsystem.model.MSMenuFabModel
 import com.idiotfrogs.designsystem.theme.MSTheme
-import com.idiotfrogs.designsystem.util.DevicePreview
 import com.idiotfrogs.designsystem.util.LoadNextPageEffect
 import com.idiotfrogs.designsystem.util.noRippleClickable
 import com.idiotfrogs.extension.toDdayCount
 import com.idiotfrogs.extension.toYearMonthDay
-import com.idiotfrogs.home.component.HomeHeader
-import com.idiotfrogs.home.component.HomeJoinContainer
-import com.idiotfrogs.navigation.LocalComposeMSNavigator
-import com.idiotfrogs.navigation.Routes
 import com.idiotfrogs.home.component.BottomMenu
 import com.idiotfrogs.home.component.FabMenuList
 import com.idiotfrogs.home.component.HomeBottomBar
 import com.idiotfrogs.home.component.HomeEmptyScreen
+import com.idiotfrogs.home.component.HomeHeader
+import com.idiotfrogs.home.component.HomeJoinContainer
 import com.idiotfrogs.home.component.HomeOpenedBanner
 import com.idiotfrogs.home.component.HomeRemindBanner
 import com.idiotfrogs.home.component.HomeSectionDivider
@@ -64,7 +65,15 @@ import com.idiotfrogs.home.component.HomeSmallTicket
 import com.idiotfrogs.home.component.OpenedTicket
 import com.idiotfrogs.home.component.UnopenedList
 import com.idiotfrogs.home.component.maxLineItem
+import com.idiotfrogs.model.timecapsule.MyTimeCapsuleContent
+import com.idiotfrogs.model.timecapsule.TimeCapsuleRole
+import com.idiotfrogs.model.timecapsule.TimeCapsuleStatus
 import com.idiotfrogs.navigation.HomeDetailType
+import com.idiotfrogs.navigation.LocalComposeMSNavigator
+import com.idiotfrogs.navigation.Routes
+import com.idiotfrogs.resource.R
+import com.idiotfrogs.util.paging.PaginationState
+import kotlinx.datetime.LocalDate
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -147,6 +156,7 @@ fun HomeScreen(
     selectedMenu: BottomMenu,
     onSelectChange: (BottomMenu) -> Unit,
     showJoinContainer: Boolean,
+    todayEpochDay: Long? = null,
     onJoinContainerVisibilityChange: (Boolean) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -284,7 +294,7 @@ fun HomeScreen(
                                                     .noRippleClickable {
                                                         onAction.invoke(HomeAction.TimeCapsuleClicked(item.timeCapsuleId))
                                                     },
-                                                dDayCount = item.openedAt?.toDdayCount(),
+                                                dDayCount = item.openedAt?.toDdayCount(todayEpochDay),
                                                 createdAt = item.createdAt.toYearMonthDay(),
                                                 title = item.title,
                                                 imageUrl = item.mainImageUrl,
@@ -325,7 +335,7 @@ fun HomeScreen(
                                                     .noRippleClickable {
                                                         onAction.invoke(HomeAction.TimeCapsuleClicked(item.timeCapsuleId))
                                                     },
-                                                dDayCount = item.openedAt?.toDdayCount(),
+                                                dDayCount = item.openedAt?.toDdayCount(todayEpochDay),
                                                 createdAt = item.createdAt.toYearMonthDay(),
                                                 title = item.title,
                                                 imageUrl = item.mainImageUrl,
@@ -416,7 +426,7 @@ fun HomeScreen(
     }
 }
 
-@DevicePreview
+@Preview
 @Composable
 fun HomeScreenPreview() {
     var selectedMenu by remember { mutableStateOf(BottomMenu.HOME) }
@@ -430,5 +440,75 @@ fun HomeScreenPreview() {
         onSelectChange = { selectedMenu = it },
         showJoinContainer = showJoinContainer,
         onJoinContainerVisibilityChange = { showJoinContainer = it },
+    )
+}
+
+// 오픈 예정 티켓이 하단 내비게이션에 가려지지 않도록 높이를 확보한다.
+@Preview(showBackground = true, heightDp = 844)
+@Composable
+private fun HomeScreenTicketsPreview() {
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        val tickets = homePreviewTickets(LocalContext.current.packageName)
+        HomeScreen(
+            data = HomeData(
+                beforeBuried = tickets.filter { it.timeCapsuleStatus == TimeCapsuleStatus.BEFOREBURIED },
+                buried = tickets.filter { it.timeCapsuleStatus == TimeCapsuleStatus.BURIED },
+            ),
+            isRefreshing = false,
+            onAction = {},
+            selectedMenu = BottomMenu.HOME,
+            onSelectChange = {},
+            showJoinContainer = false,
+            todayEpochDay = LocalDate(2027, 8, 13).toEpochDays(),
+            onJoinContainerVisibilityChange = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeScreenOpenedPreview() {
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        HomeScreen(
+            data = HomeData(
+                opened = PaginationState(
+                    items = homePreviewTickets(LocalContext.current.packageName).map {
+                        it.copy(openedAt = LocalDate(2026, 8, 20), timeCapsuleStatus = TimeCapsuleStatus.OPENED)
+                    },
+                    isLast = true,
+                ),
+            ),
+            isRefreshing = false,
+            onAction = {},
+            selectedMenu = BottomMenu.OPENED,
+            onSelectChange = {},
+            showJoinContainer = false,
+            onJoinContainerVisibilityChange = {},
+        )
+    }
+}
+
+internal fun homePreviewTickets(packageName: String): List<MyTimeCapsuleContent> {
+    val photoUri = "android.resource://$packageName/${R.drawable.img_sample}"
+    return listOf(
+        MyTimeCapsuleContent(
+            timeCapsuleId = 1L,
+            title = "제주에서 보낸 여름",
+            createdAt = LocalDate(2026, 6, 5),
+            mainImageUrl = photoUri,
+            timeCapsuleStatus = TimeCapsuleStatus.BEFOREBURIED,
+            role = TimeCapsuleRole.HOST,
+            stage = 1,
+        ),
+        MyTimeCapsuleContent(
+            timeCapsuleId = 2L,
+            title = "설악산 첫눈",
+            openedAt = LocalDate(2027, 8, 20),
+            createdAt = LocalDate(2025, 11, 29),
+            mainImageUrl = photoUri,
+            timeCapsuleStatus = TimeCapsuleStatus.BURIED,
+            role = TimeCapsuleRole.CONTRIBUTOR,
+            stage = 3,
+        ),
     )
 }

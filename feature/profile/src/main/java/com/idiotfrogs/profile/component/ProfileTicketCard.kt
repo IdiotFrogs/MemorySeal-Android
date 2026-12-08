@@ -78,8 +78,8 @@ fun ProfileTicketCard(
 private fun ProfileTicketCardPreview() {
     ProfileTicketCard(
         imageUrl = "",
-        title = "제목입니다.다ㅏㅏ",
-        date = "2027.10.24",
+        title = "제주에서 보낸 여름",
+        date = "2026. 08. 20.",
         onClick = {}
     )
 }

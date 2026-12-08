@@ -28,6 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +42,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
@@ -362,43 +364,57 @@ fun FriendScreen(
 @Preview
 @Composable
 fun FriendScreenPreview() {
-    FriendScreen(
-        capsuleId = 0L,
-        toastState = FriendScreenActionState.IDLE,
-        canInvite = true,
-        data = CollaboratorsData(
-            collaborators = PaginationState(
-                items = listOf(
-                    TimeCapsuleCollaboratorsResponseData(
-                        contributorRole = TimeCapsuleRole.CONTRIBUTOR,
-                        nickname = "검정 복숭아",
-                        userId = 1L,
-                        profileImageUrl = "",
-                        userActiveStatus = true,
-                        isMe = false,
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        FriendScreen(
+            capsuleId = 0L,
+            toastState = FriendScreenActionState.IDLE,
+            canInvite = true,
+            data = CollaboratorsData(
+                collaborators = PaginationState(
+                    items = listOf(
+                        TimeCapsuleCollaboratorsResponseData(
+                            contributorRole = TimeCapsuleRole.CONTRIBUTOR,
+                            nickname = "검정 복숭아",
+                            userId = 1L,
+                            profileImageUrl = "",
+                            userActiveStatus = true,
+                            isMe = false,
+                        ),
+                        TimeCapsuleCollaboratorsResponseData(
+                            contributorRole = TimeCapsuleRole.HOST,
+                            nickname = "민트 네모 수박",
+                            userId = 2L,
+                            profileImageUrl = "",
+                            userActiveStatus = true,
+                            isMe = true,
+                        ),
+                        TimeCapsuleCollaboratorsResponseData(
+                            contributorRole = TimeCapsuleRole.CONTRIBUTOR,
+                            nickname = "초코 체리",
+                            userId = 3L,
+                            profileImageUrl = "",
+                            userActiveStatus = true,
+                            isMe = false,
+                        ),
                     ),
-                    TimeCapsuleCollaboratorsResponseData(
-                        contributorRole = TimeCapsuleRole.HOST,
-                        nickname = "민트 네모 수박",
-                        userId = 2L,
-                        profileImageUrl = "",
-                        userActiveStatus = true,
-                        isMe = true,
-                    ),
-                    TimeCapsuleCollaboratorsResponseData(
-                        contributorRole = TimeCapsuleRole.CONTRIBUTOR,
-                        nickname = "초코 체리",
-                        userId = 3L,
-                        profileImageUrl = "",
-                        userActiveStatus = true,
-                        isMe = false,
-                    ),
+                    totalElements = 3L,
+                    currentPage = 0,
+                    isLast = true,
                 ),
-                totalElements = 3L,
-                currentPage = 0,
-                isLast = true,
             ),
-        ),
+            onAction = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FriendScreenEmptyPreview() {
+    FriendScreen(
+        capsuleId = 1L,
+        toastState = FriendScreenActionState.IDLE,
+        data = CollaboratorsData(collaborators = PaginationState()),
+        canInvite = true,
         onAction = {},
     )
 }

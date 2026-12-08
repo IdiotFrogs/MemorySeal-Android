@@ -54,6 +54,15 @@ fun FriendTopNotificationPreview() {
 
     FriendTopNotification(
         hazeState = hazeState,
-        action = FriendScreenActionState.IDLE,
+        action = FriendScreenActionState.COPY,
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FriendTopNotificationRejectedPreview() {
+    FriendTopNotification(
+        hazeState = rememberHazeState(),
+        action = FriendScreenActionState.REJECT,
     )
 }

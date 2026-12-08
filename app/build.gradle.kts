@@ -3,6 +3,7 @@ import com.idiotfrogs.memoryseal.localStringBuildConfigField
 plugins {
     id("convention.android.application")
     id("convention.android.hilt")
+    id("convention.android.screenshots")
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)

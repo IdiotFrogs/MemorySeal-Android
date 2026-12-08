@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.idiotfrogs.designsystem.theme.MSTheme
 import com.idiotfrogs.designsystem.util.DrawType
@@ -107,4 +108,15 @@ private fun MSTabItem(
             fontSize = 16.dp,
         )
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MSTabBarPreview() {
+    MSTabBar(
+        tabs = listOf("보관 중", "열어본 티켓"),
+        showBorder = true,
+        selectedIndex = 1,
+        onClick = {},
+    )
 }

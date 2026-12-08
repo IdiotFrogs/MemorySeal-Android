@@ -27,9 +27,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.idiotfrogs.designsystem.theme.MSTheme
-import com.idiotfrogs.designsystem.util.DevicePreview
 import com.idiotfrogs.designsystem.util.noRippleClickable
 import com.idiotfrogs.designsystem.util.wavyStroke
 import com.idiotfrogs.resource.R
@@ -51,10 +51,11 @@ import kotlin.time.ExperimentalTime
 fun MSCalender(
     selectedEpochDay: Long,
     showSealDate: Boolean = false,
-    onDateSelected: (LocalDate) -> Unit
+    todayEpochDay: Long = Clock.System.todayIn(TimeZone.of("Asia/Seoul")).toEpochDays(),
+    onDateSelected: (LocalDate) -> Unit,
 ) {
     val selectedDate = LocalDate.fromEpochDays(selectedEpochDay)
-    val today = Clock.System.todayIn(TimeZone.of("Asia/Seoul"))
+    val today = LocalDate.fromEpochDays(todayEpochDay)
     var currentYearMonth by remember(showSealDate) { mutableStateOf(selectedDate.yearMonth) }
 
     val currentMonth = today.yearMonth
@@ -235,8 +236,7 @@ fun MSCalender(
 }
 
 
-@OptIn(ExperimentalTime::class)
-@DevicePreview
+@Preview
 @Composable
 private fun MsCalenderPreview() {
     Column(
@@ -247,7 +247,8 @@ private fun MsCalenderPreview() {
         verticalArrangement = Arrangement.Center
     ) {
         MSCalender(
-            selectedEpochDay = Clock.System.todayIn(TimeZone.of("Asia/Seoul")).toEpochDays(),
+            selectedEpochDay = LocalDate(2025, 8, 23).toEpochDays(),
+            todayEpochDay = LocalDate(2025, 8, 20).toEpochDays(),
             onDateSelected = {},
         )
     }

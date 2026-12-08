@@ -50,11 +50,13 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -63,6 +65,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import com.idiotfrogs.designsystem.component.MSLoadingIndicator
 import com.idiotfrogs.designsystem.component.MSText
+import com.idiotfrogs.designsystem.component.previewPhotoUris
 import com.idiotfrogs.designsystem.theme.MSTheme
 import com.idiotfrogs.designsystem.util.toSp
 import com.idiotfrogs.resource.R
@@ -375,4 +378,19 @@ private fun LazyListLayoutInfo.isItemCentered(index: Int): Boolean {
     val item = visibleItemsInfo.firstOrNull { it.index == index } ?: return false
     val center = (viewportStartOffset + viewportEndOffset) / 2f
     return abs(item.offset + item.size / 2f - center) <= 1f
+}
+
+@Preview
+@Composable
+private fun MSPhotoViewerDialogPreview() {
+    Box(Modifier.fillMaxSize().background(MSTheme.color.bgNormal)) {
+        MSPhotoViewerDialog(
+            viewer = MSPhotoViewerUiModel(
+                authorNickname = "메실",
+                imageUrls = previewPhotoUris(LocalContext.current.packageName),
+                initialIndex = 1,
+            ),
+            onDismiss = {},
+        )
+    }
 }

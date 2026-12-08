@@ -249,3 +249,25 @@ private fun HomeBottomBarPreview() {
         onClickDim = { }
     )
 }
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeBottomBarExpandedPreview() {
+    Box(modifier = Modifier.fillMaxSize()) {
+        HomeBottomBar(
+            modifier = Modifier.align(Alignment.BottomCenter),
+            expanded = true,
+            showDim = true,
+            fabMenuList = FabMenuList(
+                listOf(
+                    MSMenuFabModel("새 티켓 생성하기") {},
+                    MSMenuFabModel("참여코드로 합류하기") {},
+                ),
+            ),
+            selectedMenu = BottomMenu.HOME,
+            onSelectChange = {},
+            onExpandChange = {},
+            onClickDim = {},
+        )
+    }
+}

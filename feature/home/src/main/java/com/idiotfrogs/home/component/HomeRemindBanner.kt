@@ -97,8 +97,8 @@ fun HomeRemindBanner(
 @Composable
 private fun HomeRemindBannerPreview() {
     HomeRemindBanner(
-        title = "제목제목제목제목",
-        content = "내용내용내용내용내용",
+        title = "여름에 남긴 추억",
+        content = "작년 여름에 남긴 티켓을 다시 열어보세요.",
         mainImageUrl = ""
     )
 }

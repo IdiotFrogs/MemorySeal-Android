@@ -1,0 +1,36 @@
+name: Record UI screenshot baseline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up screenshot build inputs
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          printf '%s\n' "$LOCAL_PROPERTIES" > local.properties
+          printf '%s\n' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+      - name: Record screenshot baseline candidate
+        run: ./gradlew recordRoborazziDebug :app:recordRoborazziProdDebug --max-workers=2
+      - name: Upload screenshot baseline candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: roborazzi-ubuntu-baseline
+          path: '**/src/test/screenshots/*.png'
+          if-no-files-found: error

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,12 +19,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +35,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -61,6 +61,9 @@ import com.idiotfrogs.designsystem.util.noRippleClickable
 import com.idiotfrogs.designsystem.util.wavyStroke
 import com.idiotfrogs.extension.toOpenRemainingText
 import com.idiotfrogs.extension.toYearMonthDayWeek
+import com.idiotfrogs.model.timecapsule.TimeCapsuleCollaboratorsResponse
+import com.idiotfrogs.model.timecapsule.TimeCapsuleCollaboratorsResponseData
+import com.idiotfrogs.model.timecapsule.TimeCapsuleResponse
 import com.idiotfrogs.model.timecapsule.TimeCapsuleRole
 import com.idiotfrogs.model.timecapsule.TimeCapsuleStatus
 import com.idiotfrogs.navigation.LocalComposeMSNavigator
@@ -69,15 +72,16 @@ import com.idiotfrogs.resource.R
 import com.skydoves.landscapist.glide.GlideImage
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.delay
-import org.orbitmvi.orbit.compose.collectAsState
-import org.orbitmvi.orbit.compose.collectSideEffect
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
+import org.orbitmvi.orbit.compose.collectAsState
+import org.orbitmvi.orbit.compose.collectSideEffect
 
 @Composable
 fun DetailRoute(
@@ -135,6 +139,7 @@ fun DetailScreen(
     data: TimeCapsuleData,
     capsuleId: Long,
     showToast: Boolean,
+    todayEpochDay: Long? = null,
     onAction: (DetailAction) -> Unit,
 ) {
     val hazeState = rememberHazeState()
@@ -150,7 +155,8 @@ fun DetailScreen(
     var showBuryDialog by remember { mutableStateOf(false) }
 
     if (showBuryDialog) {
-        var selectedOpenAt by remember { mutableStateOf(Clock.System.todayIn(TimeZone.of("Asia/Seoul")).plus(1, DateTimeUnit.DAY)) }
+        val today = todayEpochDay?.let(LocalDate::fromEpochDays) ?: Clock.System.todayIn(TimeZone.of("Asia/Seoul"))
+        var selectedOpenAt by remember { mutableStateOf(today.plus(1, DateTimeUnit.DAY)) }
 
         MSHeaderDialog(
             header = {
@@ -186,6 +192,7 @@ fun DetailScreen(
             MSCalender(
                 selectedEpochDay = selectedOpenAt.toEpochDays(),
                 showSealDate = true,
+                todayEpochDay = today.toEpochDays(),
                 onDateSelected = { selectedOpenAt = it },
             )
             Spacer(Modifier.height(32.dp))
@@ -242,6 +249,7 @@ fun DetailScreen(
                 GlideImage(
                     modifier = Modifier.matchParentSize(),
                     imageModel = { it },
+                    previewPlaceholder = painterResource(R.drawable.img_sample),
                 )
             } ?: Image(
                 modifier = Modifier.matchParentSize(),
@@ -300,7 +308,7 @@ fun DetailScreen(
                     Spacer(Modifier.width(4.dp))
 
                     MSText(
-                        text = capsule?.openedAt.toOpenRemainingText(),
+                        text = capsule?.openedAt.toOpenRemainingText(todayEpochDay),
                         fontSize = 12.dp,
                         color = MSTheme.color.greyG4,
                     )
@@ -616,6 +624,7 @@ fun DetailScreen(
                         GlideImage(
                             modifier = avatarModifier,
                             imageModel = { collaborator.profileImageUrl },
+                            previewPlaceholder = painterResource(R.drawable.img_empty_profile),
                         )
                     }
 
@@ -639,13 +648,105 @@ fun DetailScreen(
 }
 
 
-@Preview
+// 상단 이미지 아래의 본문과 티켓 묻기 버튼까지 보이도록 높이를 확보한다.
+@Preview(heightDp = 844)
 @Composable
 fun DetailScreenPreview() {
-    DetailScreen(
-        data = TimeCapsuleData(null),
-        capsuleId = 0L,
-        showToast = false,
-        onAction = {},
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        DetailScreen(
+            data = detailPreviewData(LocalContext.current.packageName, TimeCapsuleStatus.BEFOREBURIED),
+            capsuleId = 0L,
+            showToast = false,
+            onAction = {},
+        )
+    }
+}
+
+// 상단 이미지 아래의 물주기 안내와 추억 메시지 제목까지 보이도록 높이를 확보한다.
+@Preview(showBackground = true, heightDp = 844)
+@Composable
+private fun DetailScreenBuriedPreview() {
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        DetailScreen(
+            data = detailPreviewData(LocalContext.current.packageName, TimeCapsuleStatus.BURIED),
+            capsuleId = 1L,
+            showToast = false,
+            todayEpochDay = LocalDate(2027, 8, 13).toEpochDays(),
+            onAction = {},
+        )
+    }
+}
+
+// 티켓 오픈 안내와 본문 아래의 멤버 목록까지 보이도록 높이를 확보한다.
+@Preview(showBackground = true, heightDp = 844)
+@Composable
+private fun DetailScreenOpenedPreview() {
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        DetailScreen(
+            data = detailPreviewData(LocalContext.current.packageName, TimeCapsuleStatus.OPENED),
+            capsuleId = 1L,
+            showToast = false,
+            onAction = {},
+        )
+    }
+}
+
+private fun detailPreviewData(packageName: String, status: TimeCapsuleStatus): TimeCapsuleData {
+    val host = TimeCapsuleCollaboratorsResponseData(
+        contributorRole = TimeCapsuleRole.HOST,
+        nickname = "제주 매실",
+        userId = 1L,
+        profileImageUrl = "",
+        userActiveStatus = true,
+        isMe = true,
     )
+    return TimeCapsuleData(
+        capsule = TimeCapsuleResponse(
+            title = "제주에서 보낸 여름",
+            description = "바다에서 함께 찍은 사진과 서로에게 남긴 편지.",
+            createdAt = LocalDate(2025, 8, 20),
+            buriedAt = LocalDate(2025, 9, 10).takeUnless { status == TimeCapsuleStatus.BEFOREBURIED },
+            openedAt = when (status) {
+                TimeCapsuleStatus.BEFOREBURIED -> null
+                TimeCapsuleStatus.BURIED -> LocalDate(2027, 8, 20)
+                TimeCapsuleStatus.OPENED -> LocalDate(2025, 12, 1)
+            },
+            mainImageUrl = "android.resource://$packageName/${R.drawable.img_sample}",
+            timeCapsuleStatus = status,
+            userRole = TimeCapsuleRole.HOST,
+            myContentCount = 2,
+            myImageCount = 3,
+            animationShown = false,
+        ),
+        collaborators = TimeCapsuleCollaboratorsResponse(
+            content = listOf(
+                host,
+                host.copy(
+                    contributorRole = TimeCapsuleRole.CONTRIBUTOR,
+                    nickname = "파란 파도",
+                    userId = 2L,
+                    isMe = false,
+                ),
+            ),
+            totalPages = 1,
+            totalElements = 2,
+            number = 0,
+            last = true,
+        ),
+    )
+}
+
+// 하단 토스트와 물주기 안내가 함께 보이도록 높이를 확보한다.
+@Preview(showBackground = true, heightDp = 844)
+@Composable
+private fun DetailScreenWateringToastPreview() {
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        DetailScreen(
+            data = detailPreviewData(LocalContext.current.packageName, TimeCapsuleStatus.BURIED),
+            capsuleId = 1L,
+            showToast = true,
+            todayEpochDay = LocalDate(2027, 8, 13).toEpochDays(),
+            onAction = {},
+        )
+    }
 }
