@@ -223,7 +223,7 @@ fun EditProfileScreenPreview() {
         data = EditProfileData(
             user = ProfileResponse(
                 id = 0L,
-                nickname = "",
+                nickname = "제주 매실",
                 profileImageUrl = "",
                 email = "",
                 isOnboarding = true,

@@ -25,11 +25,11 @@ private fun DayOfWeek.toKoreanShort(): String = when (this) {
 }
 
 @OptIn(ExperimentalTime::class)
-fun LocalDate?.toOpenRemainingText(): String {
+fun LocalDate?.toOpenRemainingText(todayEpochDay: Long? = null): String {
     if (this == null) return "묻기 전"
 
-    val today = Clock.System.todayIn(TimeZone.of("Asia/Seoul"))
-    val diff = toEpochDays() - today.toEpochDays()
+    val today = todayEpochDay ?: Clock.System.todayIn(TimeZone.of("Asia/Seoul")).toEpochDays()
+    val diff = toEpochDays() - today
 
     return when {
         diff > 0L -> "오픈까지 ${diff}일 남음"
@@ -39,11 +39,11 @@ fun LocalDate?.toOpenRemainingText(): String {
 }
 
 @OptIn(ExperimentalTime::class)
-fun LocalDate?.toDdayCount(): String? {
+fun LocalDate?.toDdayCount(todayEpochDay: Long? = null): String? {
     if (this == null) return null
 
-    val today = Clock.System.todayIn(TimeZone.of("Asia/Seoul"))
-    val diff = toEpochDays() - today.toEpochDays()
+    val today = todayEpochDay ?: Clock.System.todayIn(TimeZone.of("Asia/Seoul")).toEpochDays()
+    val diff = toEpochDays() - today
 
     return when {
         diff > 0L -> "D-$diff"

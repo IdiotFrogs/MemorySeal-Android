@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.idiotfrogs.designsystem.component.button.MSButton
 import com.idiotfrogs.designsystem.theme.MSTheme
@@ -241,4 +243,36 @@ fun MSActionContainer(
             }
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MSActionContainerPreview() {
+    MSActionContainer(
+        title = "참여 코드 입력",
+        hint = "참여 코드를 입력해주세요.",
+        textFieldState = rememberTextFieldState(),
+        primaryButtonText = "합류하기",
+        primaryWavyStrokeColor = MSTheme.color.primaryLight,
+        secondaryWavyStrokeColor = MSTheme.color.greyG1,
+        onPrimaryClick = {},
+        onSecondaryClick = {},
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MSActionContainerWithDescriptionPreview() {
+    MSActionContainer(
+        title = "함께할 친구 초대하기",
+        subtitle = "참여 코드로 친구를 초대할 수 있어요.",
+        content = "친구에게 받은 참여 코드를 입력해주세요.",
+        hint = "참여 코드",
+        textFieldState = rememberTextFieldState("MEMORY24"),
+        primaryButtonText = "합류하기",
+        primaryWavyStrokeColor = MSTheme.color.primaryNormal,
+        secondaryWavyStrokeColor = MSTheme.color.greyG1,
+        onPrimaryClick = {},
+        onSecondaryClick = {},
+    )
 }

@@ -1,7 +1,9 @@
 package com.idiotfrogs.profile.component
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
@@ -12,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import com.idiotfrogs.designsystem.component.MSActionContainer
 import com.idiotfrogs.designsystem.theme.MSTheme
 
@@ -60,6 +63,19 @@ fun BoxScope.ProfileWithdrawBottomSheet(
             secondaryButtonText = "취소",
             onPrimaryClick = onWithdraw,
             onSecondaryClick = onCancel
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ProfileWithdrawBottomSheetPreview() {
+    Box {
+        ProfileWithdrawBottomSheet(
+            isShow = true,
+            textFieldState = rememberTextFieldState(),
+            onWithdraw = {},
+            onCancel = {},
         )
     }
 }

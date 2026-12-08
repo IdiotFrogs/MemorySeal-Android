@@ -2,6 +2,7 @@ package com.idiotfrogs.designsystem.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,13 +16,17 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.idiotfrogs.designsystem.theme.MSTheme
 import com.idiotfrogs.resource.R
@@ -86,6 +91,7 @@ fun MSTimeCapsuleContentItem(
                         .clip(CircleShape)
                         .background(MSTheme.color.greyG1),
                     imageModel = { authorProfileImageUrl },
+                    previewPlaceholder = painterResource(R.drawable.img_empty_profile),
                     loading = {
                         AuthorProfilePlaceholder()
                     },
@@ -162,3 +168,32 @@ data class MSTimeCapsuleContentUiModel(
     val message: String?,
     val imageUrls: List<String>,
 )
+
+@Preview(showBackground = true)
+@Composable
+private fun MSTimeCapsuleContentItemPreview() {
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        val photos = previewPhotoUris(LocalContext.current.packageName)
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            MSTimeCapsuleContentItem(
+                uiModel = MSTimeCapsuleContentUiModel(
+                    message = "우리의 첫 여행을 기억해?",
+                    imageUrls = photos.take(1),
+                ),
+                isMine = true,
+            )
+            MSTimeCapsuleContentItem(
+                uiModel = MSTimeCapsuleContentUiModel(
+                    message = "다음에 또 같이 가자.",
+                    imageUrls = emptyList(),
+                ),
+                isMine = false,
+                authorNickname = "메실",
+                showAuthor = true,
+            )
+        }
+    }
+}

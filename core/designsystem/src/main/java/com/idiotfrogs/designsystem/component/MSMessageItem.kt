@@ -9,12 +9,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.idiotfrogs.designsystem.theme.MSTheme
+import com.idiotfrogs.resource.R
 
 @Composable
 fun MSMessageItem(
@@ -64,37 +68,41 @@ fun MSMessageItemPreview() {
             text = "별거 아닌 대화, 별거 아닌 하루가 이렇게 기억에 남을 줄이야. 고마워, 다음에도 함께하자.",
             isSeal = true
         )
-        MSMessageItem(
-            type = MessageType.PHOTO,
-            imageList = listOf("", "")
-        )
-        MSMessageItem(
-            type = MessageType.PHOTO,
-            isSeal = true,
-            imageList = listOf("")
-        )
-        MSMessageItem(
-            type = MessageType.PHOTO,
-            imageList = listOf("", "", "")
-        )
-        MSMessageItem(
-            type = MessageType.PHOTO,
-            isSeal = true,
-            imageList = listOf("", "", "", "")
-        )
-        MSMessageItem(
-            type = MessageType.PHOTO,
-            imageList = listOf("", "", "", "", "")
-        )
-        MSMessageItem(
-            type = MessageType.PHOTO,
-            isSeal = true,
-            imageList = listOf("", "", "", "", "", "")
-        )
-        MSMessageItem(
-            type = MessageType.PHOTO,
-            imageList = listOf("", "", "", "", "", "", "")
-        )
+        CompositionLocalProvider(LocalInspectionMode provides true) {
+            val samplePhoto = "android.resource://${LocalContext.current.packageName}/${R.drawable.img_sample}"
+
+            MSMessageItem(
+                type = MessageType.PHOTO,
+                imageList = List(2) { samplePhoto }
+            )
+            MSMessageItem(
+                type = MessageType.PHOTO,
+                isSeal = true,
+                imageList = listOf(samplePhoto)
+            )
+            MSMessageItem(
+                type = MessageType.PHOTO,
+                imageList = List(3) { samplePhoto }
+            )
+            MSMessageItem(
+                type = MessageType.PHOTO,
+                isSeal = true,
+                imageList = List(4) { samplePhoto }
+            )
+            MSMessageItem(
+                type = MessageType.PHOTO,
+                imageList = List(5) { samplePhoto }
+            )
+            MSMessageItem(
+                type = MessageType.PHOTO,
+                isSeal = true,
+                imageList = List(6) { samplePhoto }
+            )
+            MSMessageItem(
+                type = MessageType.PHOTO,
+                imageList = List(7) { samplePhoto }
+            )
+        }
     }
 }
 

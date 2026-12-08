@@ -15,6 +15,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -22,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,6 +40,7 @@ import com.idiotfrogs.extension.toYearMonthDay
 import com.idiotfrogs.model.timecapsule.TimeCapsuleUnopenedContent
 import com.idiotfrogs.resource.R
 import kotlin.math.absoluteValue
+import kotlinx.datetime.LocalDate
 
 // 좌우 티켓 기울기
 private const val SIDE_ROTATION = 15f
@@ -162,8 +166,38 @@ private fun Modifier.deckPage(state: PagerState, page: Int): Modifier {
 @Preview(showBackground = true, heightDp = 520)
 @Composable
 private fun HomeOpenedBannerPreview() {
-    HomeOpenedBanner(
-        unopenedList = UnopenedList(emptyList()),
-        onClick = {}
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        HomeOpenedBanner(
+            unopenedList = UnopenedList(listOf(unopenedTicketPreview(LocalContext.current.packageName))),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeOpenedBannerDeckPreview() {
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        val ticket = unopenedTicketPreview(LocalContext.current.packageName)
+        HomeOpenedBanner(
+            unopenedList = UnopenedList(
+                listOf(
+                    ticket,
+                    ticket.copy(timeCapsuleId = 2L, title = "겨울 바다"),
+                    ticket.copy(timeCapsuleId = 3L, title = "봄 소풍"),
+                ),
+            ),
+            onClick = {},
+        )
+    }
+}
+
+private fun unopenedTicketPreview(packageName: String): TimeCapsuleUnopenedContent {
+    return TimeCapsuleUnopenedContent(
+        timeCapsuleId = 1L,
+        title = "제주에서 보낸 여름",
+        openedAt = LocalDate(2026, 8, 20),
+        mainImageUrl = "android.resource://$packageName/${R.drawable.img_sample}",
+        stage = 3,
     )
 }

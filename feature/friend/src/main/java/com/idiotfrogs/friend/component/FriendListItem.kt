@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -52,7 +54,8 @@ fun FriendListItem(
                     spacing = 2.dp,
                     clipContent = true
                 ),
-            imageModel = { profileImageUrl.takeIf { it.isNotBlank() } ?: R.drawable.img_profile_54 }
+            imageModel = { profileImageUrl.takeIf { it.isNotBlank() } ?: R.drawable.img_profile_54 },
+            previewPlaceholder = painterResource(R.drawable.img_profile_54),
         )
         Spacer(Modifier.width(12.dp))
         if (isHost) {
@@ -131,11 +134,13 @@ fun FriendListItem(
 @Preview(showBackground = true)
 @Composable
 private fun FriendListItemPreview() {
-    FriendListItem(
-        nickName = "민트 네모 수박",
-        profileImageUrl = "",
-        isMe = true,
-        role = TimeCapsuleRole.HOST,
-        onMoreClick = null,
-    )
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        FriendListItem(
+            nickName = "민트 네모 수박",
+            profileImageUrl = "",
+            isMe = true,
+            role = TimeCapsuleRole.HOST,
+            onMoreClick = null,
+        )
+    }
 }

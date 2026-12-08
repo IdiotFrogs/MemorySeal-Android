@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -134,7 +136,8 @@ fun HomeBigTicket(
                                 )
                             }
                         },
-                    imageModel = { imageUrl ?: R.drawable.img_sample }
+                    imageModel = { imageUrl ?: R.drawable.img_sample },
+                    previewPlaceholder = painterResource(R.drawable.img_sample),
                 )
             }
         }
@@ -232,7 +235,8 @@ fun HomeMiddleTicket(
                                 )
                             }
                         },
-                    imageModel = { imageUrl ?: R.drawable.img_sample }
+                    imageModel = { imageUrl ?: R.drawable.img_sample },
+                    previewPlaceholder = painterResource(R.drawable.img_sample),
                 )
             }
         }
@@ -335,7 +339,8 @@ fun HomeSmallTicket(
                                     )
                                 }
                             },
-                        imageModel = { imageUrl ?: R.drawable.img_sample }
+                        imageModel = { imageUrl ?: R.drawable.img_sample },
+                        previewPlaceholder = painterResource(R.drawable.img_sample),
                     )
                 }
             }
@@ -378,11 +383,39 @@ fun HomeSmallTicket(
 @Preview(showBackground = true)
 @Composable
 private fun HomeSmallTicketPreview() {
-    HomeSmallTicket(
-        dDayCount = "D-15",
-        createdAt = "2027. 10. 24.",
-        title = "제목입니다.",
-        imageUrl = null,
-        step = 1
-    )
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        HomeSmallTicket(
+            dDayCount = "D-15",
+            createdAt = "2027. 10. 24.",
+            title = "제주에서 보낸 여름",
+            imageUrl = null,
+            step = 1
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeBigTicketPreview() {
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        HomeBigTicket(
+            title = "제주에서 보낸 여름",
+            openedAt = "2027. 08. 20.",
+            imageUrl = null,
+            step = 3,
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeMiddleTicketPreview() {
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        HomeMiddleTicket(
+            title = "제주에서 보낸 여름",
+            openedAt = "2027. 08. 20.",
+            imageUrl = null,
+            step = 2,
+        )
+    }
 }

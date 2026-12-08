@@ -174,3 +174,24 @@ private fun MSMenuFabPreview() {
         content = { }
     )
 }
+
+@Preview
+@Composable
+private fun MSMenuFabExpandedPreview() {
+    Box(
+        modifier = Modifier.fillMaxSize().background(MSTheme.color.bgNormal).padding(16.dp),
+        contentAlignment = Alignment.BottomEnd,
+    ) {
+        MSMenuFab(
+            expanded = true,
+            hasFab = true,
+            offset = DpOffset(0.dp, (-16).dp),
+            menuList = listOf(
+                MSMenuFabModel("새 티켓 생성하기") {},
+                MSMenuFabModel("참여코드로 합류하기") {},
+            ),
+            onClick = {},
+            onDismiss = {},
+        )
+    }
+}
