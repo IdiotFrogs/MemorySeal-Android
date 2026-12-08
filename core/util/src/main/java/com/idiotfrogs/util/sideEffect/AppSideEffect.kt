@@ -2,5 +2,5 @@ package com.idiotfrogs.util.sideEffect
 
 sealed interface AppSideEffect {
     object LoginRequired : AppSideEffect
-    object ShowErrorToast : AppSideEffect
+    data class ShowErrorToast(val errors: List<Throwable>) : AppSideEffect
 }

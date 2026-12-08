@@ -54,12 +54,17 @@ class DetailViewModel @AssistedInject constructor(
             val capsuleResult = capsuleDeferred.await()
             val collaboratorsResult = collaboratorsDeferred.await()
 
-            val results = listOf(capsuleResult, collaboratorsResult)
+            val errors = listOf(capsuleResult, collaboratorsResult)
+                .mapNotNull { it.exceptionOrNull() }
 
             intent {
-                if (results.any { it.isFailure }) {
+                if (errors.isNotEmpty()) {
                     reduce { state.copy(isLoading = false) }
-                    if (state.data == null) postSideEffect(DetailSideEffect.NavigateToBack) else showErrorToast()
+                    if (state.data == null) {
+                        postSideEffect(DetailSideEffect.NavigateToBack)
+                    } else {
+                        showErrorToast(errors)
+                    }
                 } else {
                     val capsule = capsuleResult.getOrNull()
                     // 반드시 애니메이션 재생 여부와 오픈 여부를 함께 검사해야 한다

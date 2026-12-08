@@ -50,7 +50,7 @@ class CreateViewModel @Inject constructor(
                 intent { postSideEffect(CreateSideEffect.NavigateToDetail(response)) }
             }.onFailure {
                 intent { reduce { state.copy(isLoading = false) } }
-                showErrorToast()
+                showErrorToast(it)
             }
         }
     }

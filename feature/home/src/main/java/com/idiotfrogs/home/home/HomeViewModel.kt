@@ -87,12 +87,13 @@ class HomeViewModel @Inject constructor(
             val seasonBannerResponse = seasonBannerDeferred.await()
             val unopenedResponse = unopenedDeferred.await()
 
-            val results = listOf(userResult, beforeBuriedResult, buriedResult, seasonBannerResponse, unopenedResponse)
+            val errors = listOf(userResult, beforeBuriedResult, buriedResult, seasonBannerResponse, unopenedResponse)
+                .mapNotNull { it.exceptionOrNull() }
 
             intent {
-                if (results.any { it.isFailure }) {
+                if (errors.isNotEmpty()) {
                     reduce { state.copy(isLoading = false) }
-                    showErrorToast()
+                    showErrorToast(errors)
                 } else {
                     reduce {
                         val latestData = state.data ?: HomeData()
@@ -151,7 +152,7 @@ class HomeViewModel @Inject constructor(
         }.onFailure {
             intent {
                 reduce { state.copy(isLoading = false) }
-                showErrorToast()
+                showErrorToast(it)
             }
         }
     }

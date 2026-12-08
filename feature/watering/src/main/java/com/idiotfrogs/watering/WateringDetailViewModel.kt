@@ -54,9 +54,14 @@ class WateringDetailViewModel @AssistedInject constructor(
             )
         }
         intent {
-            if (result.isFailure) {
+            val error = result.exceptionOrNull()
+            if (error != null) {
                 reduce { state.copy(isLoading = false) }
-                if (state.data == null) postSideEffect(WateringDetailSideEffect.NavigateToBack) else showErrorToast()
+                if (state.data == null) {
+                    postSideEffect(WateringDetailSideEffect.NavigateToBack)
+                } else {
+                    showErrorToast(error)
+                }
             } else {
                 val response = result.getOrElse { return@intent }
                 // totalElement - 1 = 오늘
@@ -175,7 +180,7 @@ class WateringDetailViewModel @AssistedInject constructor(
                     RefreshSideEffect.tryEmit(RefreshEvent.Watered)
                     fetchWatering() // 실제 0페이지 데이터를 다시 불러와 업데이트 처리
                 }
-                .onFailure { showErrorToast() }
+                .onFailure(::showErrorToast)
         }
     }
 

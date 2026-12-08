@@ -43,9 +43,9 @@ class SignUpViewModel @Inject constructor(
                         postSideEffect(SignUpSideEffect.NavigateToTutorial)
                     }
                 }
-            }.onFailure {
+            }.onFailure { error ->
                 intent { reduce { state.copy(isLoading = false) } }
-                showErrorToast()
+                showErrorToast(error)
             }
         }
     }
