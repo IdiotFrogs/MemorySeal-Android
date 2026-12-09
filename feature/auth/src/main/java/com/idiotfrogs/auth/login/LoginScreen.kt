@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.idiotfrogs.auth.login.component.LoginButton
@@ -26,7 +27,6 @@ import com.idiotfrogs.auth.util.rememberLoginManager
 import com.idiotfrogs.designsystem.component.MSLoadingOverlay
 import com.idiotfrogs.designsystem.component.MSText
 import com.idiotfrogs.designsystem.theme.MSTheme
-import com.idiotfrogs.designsystem.util.DevicePreview
 import com.idiotfrogs.navigation.LocalComposeMSNavigator
 import com.idiotfrogs.navigation.Routes
 import com.idiotfrogs.resource.R
@@ -126,7 +126,8 @@ fun LoginScreen(
 }
 
 
-@DevicePreview
+// 로고가 하단 로그인 버튼과 겹치지 않도록 높이를 확보한다.
+@Preview(heightDp = 760)
 @Composable
 private fun LoginScreenPreview() {
     LoginScreen(

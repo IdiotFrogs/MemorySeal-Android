@@ -308,3 +308,44 @@ fun MSDialogPreview() {
         )
     }
 }
+
+@Preview
+@Composable
+private fun MSTitleDialogTwoActionsPreview() {
+    Box(Modifier.fillMaxSize().background(MSTheme.color.bgNormal)) {
+        MSTitleDialog(
+            title = "보관함에서 나갈까요?",
+            onConfirm = {},
+            onCancel = {},
+            cancelText = "계속 보기",
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun MSTitleDialogSingleActionPreview() {
+    Box(Modifier.fillMaxSize().background(MSTheme.color.bgNormal)) {
+        MSTitleDialog(
+            title = "초대 링크를 복사했어요.",
+            onConfirm = {},
+            onCancel = {},
+        ) {
+            Spacer(Modifier.height(8.dp))
+            MSText(text = "함께할 친구에게 링크를 보내보세요.")
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun MSHeaderDialogPreview() {
+    Box(Modifier.fillMaxSize().background(MSTheme.color.bgNormal)) {
+        MSHeaderDialog(
+            header = { MSText(text = "기억을 지울까요?", fontSize = 20.dp) },
+            onConfirm = {},
+            onCancel = {},
+        )
+    }
+}

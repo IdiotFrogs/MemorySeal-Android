@@ -1,18 +1,25 @@
 package com.idiotfrogs.designsystem.component
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -94,4 +101,22 @@ fun MSAnnotatedText(
         style = style,
         modifier = modifier
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MSTextStylesPreview() {
+    Column(
+        modifier = Modifier.padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        MSText(text = "익을수록 달콤한 기억", fontSize = 20.dp)
+        val accent = MSTheme.color.primaryDark
+        MSAnnotatedText(
+            text = buildAnnotatedString {
+                append("우리의 기억을 ")
+                withStyle(SpanStyle(color = accent)) { append("간직해요") }
+            },
+        )
+    }
 }

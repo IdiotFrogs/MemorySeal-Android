@@ -21,12 +21,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.idiotfrogs.designsystem.component.MSText
 import com.idiotfrogs.designsystem.component.button.MSButton
 import com.idiotfrogs.designsystem.theme.MSTheme
-import com.idiotfrogs.designsystem.util.DevicePreview
 import com.idiotfrogs.designsystem.util.DrawType
 import com.idiotfrogs.designsystem.util.noRippleClickable
 import com.idiotfrogs.designsystem.util.toSp
@@ -177,7 +177,8 @@ private fun TutorialPageContent(page: TutorialPage) {
     }
 }
 
-@DevicePreview
+// 일러스트 아래 안내문과 하단 버튼까지 보이도록 높이를 확보한다.
+@Preview(heightDp = 800)
 @Composable
 private fun TutorialScreenPreview() {
     TutorialScreen(onComplete = {})

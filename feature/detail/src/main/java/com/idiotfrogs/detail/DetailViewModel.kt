@@ -54,12 +54,17 @@ class DetailViewModel @AssistedInject constructor(
             val capsuleResult = capsuleDeferred.await()
             val collaboratorsResult = collaboratorsDeferred.await()
 
-            val results = listOf(capsuleResult, collaboratorsResult)
+            val errors = listOf(capsuleResult, collaboratorsResult)
+                .mapNotNull { it.exceptionOrNull() }
 
             intent {
-                if (results.any { it.isFailure }) {
+                if (errors.isNotEmpty()) {
                     reduce { state.copy(isLoading = false) }
-                    if (state.data == null) postSideEffect(DetailSideEffect.NavigateToBack) else showErrorToast()
+                    if (state.data == null) {
+                        postSideEffect(DetailSideEffect.NavigateToBack)
+                    } else {
+                        showErrorToast(errors)
+                    }
                 } else {
                     val capsule = capsuleResult.getOrNull()
                     // 반드시 애니메이션 재생 여부와 오픈 여부를 함께 검사해야 한다
@@ -114,7 +119,7 @@ class DetailViewModel @AssistedInject constructor(
             }.onFailure {
                 intent {
                     reduce { state.copy(isLoading = false) }
-                    postSideEffect(DetailSideEffect.ShowToast)
+                    postSideEffect(DetailSideEffect.ShowToast(DetailScreenActionState.BURY_FAILED))
                 }
             }
         }
@@ -125,11 +130,11 @@ class DetailViewModel @AssistedInject constructor(
         when (action) {
             is DetailAction.MemberSectionClicked -> intent { postSideEffect(DetailSideEffect.NavigateToFriend(action.id)) }
             is DetailAction.MessageSectionClicked -> intent {
-                val status = state.data?.capsule?.timeCapsuleStatus
-                val sideEffect = if (status == TimeCapsuleStatus.BEFOREBURIED) {
-                    DetailSideEffect.NavigateToMessage(action.id)
-                } else {
-                    DetailSideEffect.NavigateToMemory(action.id)
+                val sideEffect = when (state.data?.capsule?.timeCapsuleStatus) {
+                    TimeCapsuleStatus.BEFOREBURIED -> DetailSideEffect.NavigateToMessage(action.id)
+                    TimeCapsuleStatus.BURIED -> DetailSideEffect.ShowToast(DetailScreenActionState.ALREADY_BURIED)
+                    TimeCapsuleStatus.OPENED -> DetailSideEffect.NavigateToMemory(action.id)
+                    null -> return@intent
                 }
 
                 postSideEffect(sideEffect)
@@ -178,5 +183,5 @@ sealed interface DetailSideEffect {
     data class NavigateToWatering(val id: Long) : DetailSideEffect
     data object NavigateToBack : DetailSideEffect
     data class NavigateToOpen(val id: Long) : DetailSideEffect
-    data object ShowToast : DetailSideEffect
+    data class ShowToast(val state: DetailScreenActionState) : DetailSideEffect
 }

@@ -260,7 +260,7 @@ class MemoryViewModel @AssistedInject constructor(
             intent {
                 reduce { state.copy(isLoading = false) }
             }
-            showErrorToast()
+            showErrorToast(it)
         }
     }
 

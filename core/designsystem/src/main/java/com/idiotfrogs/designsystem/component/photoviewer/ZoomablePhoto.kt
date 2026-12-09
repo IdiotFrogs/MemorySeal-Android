@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,8 +22,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.tooling.preview.Preview
+import com.idiotfrogs.resource.R
 import kotlin.math.roundToInt
 
 @Composable
@@ -114,4 +118,15 @@ internal fun ZoomablePhoto(
                 },
         )
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MSZoomablePhotoPreview() {
+    ZoomablePhoto(
+        painter = painterResource(R.drawable.img_sample),
+        zoomState = remember { PhotoZoomState() },
+        contentDescription = "기억 사진",
+        canStartZoom = { true },
+    )
 }

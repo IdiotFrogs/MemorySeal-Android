@@ -73,7 +73,7 @@ private fun ManagementDeleteContainerPreview() {
         ManagementDeleteContainer(
             isShow = true,
             textFieldState = textFieldState,
-            capsuleTitle = "티켓 Title",
+            capsuleTitle = "제주에서 보낸 여름",
             onCancel = { },
             onDelete = { }
         )

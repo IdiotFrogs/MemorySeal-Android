@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.idiotfrogs.designsystem.component.MSText
 import com.idiotfrogs.designsystem.theme.MSTheme
@@ -73,4 +74,16 @@ fun HomeEmptyScreen(
             Spacer(modifier = Modifier.height(29.dp))
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeEmptyScreenPreview() {
+    HomeEmptyScreen(selectedMenu = BottomMenu.HOME)
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeEmptyOpenedScreenPreview() {
+    HomeEmptyScreen(selectedMenu = BottomMenu.OPENED)
 }

@@ -45,12 +45,15 @@ import com.idiotfrogs.designsystem.component.MSText
 import com.idiotfrogs.designsystem.component.button.MSButton
 import com.idiotfrogs.designsystem.theme.MSTheme
 import com.idiotfrogs.designsystem.util.wavyStroke
+import com.idiotfrogs.model.timecapsule.WateringContentResponse
 import com.idiotfrogs.navigation.LocalComposeMSNavigator
 import com.idiotfrogs.resource.R
+import com.idiotfrogs.util.paging.PaginationState
 import com.idiotfrogs.watering.WateringDetailViewModel.Companion.WATERING_DETAIL_LOAD_SIZE
 import com.skydoves.landscapist.glide.GlideImage
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import org.orbitmvi.orbit.compose.collectAsState
@@ -289,8 +292,25 @@ fun WateringDetailScreen(
 @Preview
 @Composable
 private fun WateringDetailScreenPreview() {
+    val waterings = PaginationState(
+        items = (1..3).map { day ->
+            WateringContentResponse(
+                wateredDate = LocalDate(2025, 8, day),
+                isWatered = true,
+                userId = 1L,
+                profileImageUrl = null,
+            )
+        },
+        totalElements = 3,
+        isLast = true,
+    )
     WateringDetailScreen(
-        data = WateringDetailData(),
+        data = WateringDetailData(
+            waterings = waterings,
+            stage = 3,
+            wateringCount = 3,
+            totalDays = 5,
+        ),
         onAction = { },
     )
 }

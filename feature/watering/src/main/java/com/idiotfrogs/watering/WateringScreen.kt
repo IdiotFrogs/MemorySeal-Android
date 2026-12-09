@@ -50,11 +50,14 @@ import com.idiotfrogs.designsystem.theme.MSTheme
 import com.idiotfrogs.designsystem.util.LoadPrevPageEffect
 import com.idiotfrogs.designsystem.util.noRippleClickable
 import com.idiotfrogs.designsystem.util.wavyStroke
+import com.idiotfrogs.model.timecapsule.WateringContentResponse
 import com.idiotfrogs.navigation.LocalComposeMSNavigator
 import com.idiotfrogs.navigation.Routes
 import com.idiotfrogs.resource.R
+import com.idiotfrogs.util.paging.PaginationState
 import com.idiotfrogs.watering.WateringViewModel.Companion.WATERING_LOAD_SIZE
 import com.skydoves.landscapist.glide.GlideImage
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import org.orbitmvi.orbit.compose.collectAsState
@@ -357,13 +360,31 @@ fun WateringScreen(
     }
 }
 
-@Preview
+// 물주기 기록과 하단 버튼이 잘리지 않도록 높이를 확보한다.
+@Preview(heightDp = 680)
 @Composable
 private fun WateringScreenPreview() {
+    val waterings = PaginationState(
+        items = (1..3).map { day ->
+            WateringContentResponse(
+                wateredDate = LocalDate(2025, 8, day),
+                isWatered = true,
+                userId = 1L,
+                profileImageUrl = null,
+            )
+        },
+        totalElements = 3,
+        isLast = true,
+    )
     WateringScreen(
         lazyListState = rememberLazyListState(),
         scrolledToday = true,
-        data = WateringData(),
+        data = WateringData(
+            waterings = waterings,
+            stage = 2,
+            wateringCount = 2,
+            totalDays = 5,
+        ),
         onAction = { },
     )
 }

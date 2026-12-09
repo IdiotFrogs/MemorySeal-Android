@@ -77,6 +77,7 @@ import com.idiotfrogs.extension.toFile
 import com.idiotfrogs.message.component.MessageCheckBox
 import com.idiotfrogs.message.component.MessagePreviewBanner
 import com.idiotfrogs.message.component.MessageSettingListItem
+import com.idiotfrogs.model.timecapsule.MyCapsuleContentsData
 import com.idiotfrogs.navigation.LocalComposeMSNavigator
 import com.idiotfrogs.navigation.Routes
 import com.idiotfrogs.resource.R
@@ -714,4 +715,24 @@ fun MessageScreenPreview() {
         data = MessageData(),
         onAction = {},
     )
+}
+
+@Preview
+@Composable
+private fun MessageScreenPopulatedPreview() {
+    val data = MessageData(
+        contents = listOf(
+            MyCapsuleContentsData(
+                contentId = 1,
+                content = "비 오는 날 함께 걸었던 골목을 기억해.",
+                attachedFiles = emptyList(),
+            ),
+            MyCapsuleContentsData(
+                contentId = 2,
+                content = "다음에 만나면 여기서 또 사진 찍자!",
+                attachedFiles = emptyList(),
+            ),
+        ),
+    )
+    MessageScreen(data = data, onAction = {})
 }

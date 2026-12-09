@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
@@ -17,8 +18,10 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -80,7 +83,8 @@ fun OpenedTicket(
                             )
                         }
                     },
-                imageModel = { imageUrl ?: R.drawable.img_sample }
+                imageModel = { imageUrl ?: R.drawable.img_sample },
+                previewPlaceholder = painterResource(R.drawable.img_sample),
             )
         }
         Spacer(modifier = Modifier.height(12.dp))
@@ -103,10 +107,12 @@ fun OpenedTicket(
 @Preview(widthDp = 160, heightDp = 286)
 @Composable
 fun OpenedTicketPreview() {
-    OpenedTicket(
-        title = "테스트트",
-        createAt = "2026. 09. 15",
-        openedAt = "2026. 09. 16",
-        imageUrl = null
-    )
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        OpenedTicket(
+            title = "제주에서 보낸 여름",
+            createAt = "2026. 06. 05.",
+            openedAt = "2026. 08. 20.",
+            imageUrl = null
+        )
+    }
 }

@@ -262,5 +262,5 @@ fun ManagementScreen(
 @Preview
 @Composable
 fun ManagementScreenPreview() {
-    ManagementScreen(capsuleId = 0, capsuleTitle = "티켓 Title") {}
+    ManagementScreen(capsuleId = 0, capsuleTitle = "제주에서 보낸 여름") {}
 }

@@ -184,16 +184,6 @@ private fun MSTextFieldPreview() {
 
 @Preview
 @Composable
-private fun MSTextFieldDisabledPreview() {
-    MSTextField(
-        modifier = Modifier.fillMaxWidth(),
-        enabled = false,
-        hint = "별명을 입력해주세요.",
-    )
-}
-
-@Preview
-@Composable
 private fun MSPlainTextFieldPreview() {
     MSPlainTextField(
         modifier = Modifier.fillMaxWidth(),

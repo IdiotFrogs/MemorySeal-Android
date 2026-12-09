@@ -84,12 +84,12 @@ class MessageViewModel @AssistedInject constructor(
                     }
                 }.onFailure {
                     intent { reduce { state.copy(isLoading = false) } }
-                    showErrorToast()
+                    showErrorToast(it)
                 }
                 RefreshSideEffect.tryEmit(RefreshEvent.Detail(capsuleId))
-            }.onFailure {
+            }.onFailure { error ->
                 intent { reduce { state.copy(isLoading = false) } }
-                showErrorToast()
+                showErrorToast(error)
             }
         }
     }
@@ -125,7 +125,7 @@ class MessageViewModel @AssistedInject constructor(
                 }
             }.onFailure {
                 intent { reduce { state.copy(isLoading = false) } }
-                showErrorToast()
+                showErrorToast(it)
             }
         }
     }
@@ -166,7 +166,7 @@ class MessageViewModel @AssistedInject constructor(
                 RefreshSideEffect.tryEmit(RefreshEvent.Detail(capsuleId))
             }.onFailure {
                 intent { reduce { state.copy(isLoading = false) } }
-                showErrorToast()
+                showErrorToast(it)
             }
         }
     }

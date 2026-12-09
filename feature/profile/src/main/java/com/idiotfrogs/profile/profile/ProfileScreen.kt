@@ -288,7 +288,8 @@ fun rememberAppVersion(): String {
     }
 }
 
-@Preview
+// 프로필 메뉴의 마지막 회원탈퇴 항목까지 보이도록 높이를 확보한다.
+@Preview(heightDp = 600)
 @Composable
 private fun ProfileScreenPreview() {
     ProfileScreen(

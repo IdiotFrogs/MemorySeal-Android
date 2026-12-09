@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -24,7 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.idiotfrogs.designsystem.component.MSDetailHeader
@@ -32,12 +35,14 @@ import com.idiotfrogs.designsystem.component.MSLoadingIndicator
 import com.idiotfrogs.designsystem.component.MSLoadingOverlay
 import com.idiotfrogs.designsystem.component.MSText
 import com.idiotfrogs.designsystem.component.MSTimeCapsuleContentItem
+import com.idiotfrogs.designsystem.component.MSTimeCapsuleContentUiModel
 import com.idiotfrogs.designsystem.component.photoviewer.MSPhotoViewerDialog
 import com.idiotfrogs.designsystem.component.photoviewer.MSPhotoViewerUiModel
 import com.idiotfrogs.designsystem.theme.MSTheme
 import com.idiotfrogs.designsystem.util.LoadNextPageEffect
 import com.idiotfrogs.memory.component.MemoryCollaboratorListItem
 import com.idiotfrogs.navigation.LocalComposeMSNavigator
+import com.idiotfrogs.util.paging.PaginationState
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -236,4 +241,52 @@ fun MemoryScreen(
             )
         }
     }
+}
+
+@Preview
+@Composable
+private fun MemoryScreenPreview() {
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        val friends = listOf(
+            MemoryCollaboratorUiModel(1, "나", "", isMe = true),
+            MemoryCollaboratorUiModel(2, "민지", "", isMe = false),
+        )
+        MemoryScreen(
+            data = MemoryData(
+                collaborators = PaginationState(items = friends, currentPage = 0, isLast = true),
+                memoryContents = PaginationState(
+                    items = friends.mapIndexed { index, friend ->
+                        MemoryContentUiModel(
+                            collaboratorIndex = index,
+                            userId = friend.userId,
+                            nickname = friend.nickname,
+                            profileImageUrl = friend.profileImageUrl,
+                            contents = listOf(
+                                MemoryContentItemUiModel(
+                                    contentId = friend.userId,
+                                    uiModel = MSTimeCapsuleContentUiModel(
+                                        message = if (friend.isMe) {
+                                            "바다를 보며 나눈 이야기가 아직도 생각나."
+                                        } else {
+                                            "다음 여름에도 우리 같이 여행 가자!"
+                                        },
+                                        imageUrls = emptyList(),
+                                    ),
+                                ),
+                            ),
+                        )
+                    },
+                    currentPage = 1,
+                    isLast = true,
+                ),
+            ),
+            onAction = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun MemoryScreenEmptyPreview() {
+    MemoryScreen(data = MemoryData(), onAction = {})
 }

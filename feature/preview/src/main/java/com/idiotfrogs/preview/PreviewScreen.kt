@@ -22,12 +22,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.idiotfrogs.designsystem.component.MSDetailHeader
 import com.idiotfrogs.designsystem.component.MSLoadingOverlay
 import com.idiotfrogs.designsystem.component.MSText
 import com.idiotfrogs.designsystem.component.MSTimeCapsuleContentItem
+import com.idiotfrogs.designsystem.component.MSTimeCapsuleContentUiModel
 import com.idiotfrogs.designsystem.component.photoviewer.MSPhotoViewerDialog
 import com.idiotfrogs.designsystem.component.photoviewer.MSPhotoViewerUiModel
 import com.idiotfrogs.designsystem.theme.MSTheme
@@ -161,4 +163,29 @@ fun PreviewScreen(
             )
         }
     }
+}
+
+@Preview
+@Composable
+private fun PreviewScreenPreview() {
+    PreviewScreen(
+        data = PreviewData(
+            contents = listOf(
+                PreviewContentUiModel(
+                    contentId = 1,
+                    uiModel = MSTimeCapsuleContentUiModel(
+                        message = "올해 함께 본 첫눈을 오래 기억하고 싶어.",
+                        imageUrls = emptyList(),
+                    ),
+                ),
+            ),
+        ),
+        onAction = {},
+    )
+}
+
+@Preview
+@Composable
+private fun PreviewScreenEmptyPreview() {
+    PreviewScreen(data = PreviewData(), onAction = {})
 }
