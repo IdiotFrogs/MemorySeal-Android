@@ -81,21 +81,17 @@ class MainViewModel @Inject constructor(
         val capsuleId = pendingInviteCapsuleId.value ?: return
         viewModelScope.launch {
             try {
-                val result = appLinkManager.joinInvite(capsuleId)
-
-                if (result.isFailure) {
-                    clearPendingInvite()
-                    _event.emit(MainEvent.ShowToast(INVITE_FAILURE_MESSAGE))
-                    return@launch
-                }
-
-                when (result.getOrThrow()) {
+                when (val result = appLinkManager.joinInvite(capsuleId)) {
                     JoinInviteResult.Joined -> completeInvite(capsuleId)
                     JoinInviteResult.AlreadyJoined -> {
                         completeInvite(
                             capsuleId = capsuleId,
                             toastMessage = ALREADY_CONTRIBUTOR_MESSAGE,
                         )
+                    }
+                    is JoinInviteResult.Failed -> {
+                        clearPendingInvite()
+                        _event.emit(MainEvent.ShowToast(result.message ?: INVITE_FAILURE_MESSAGE))
                     }
                 }
             } catch (_: LoginRequiredException) {

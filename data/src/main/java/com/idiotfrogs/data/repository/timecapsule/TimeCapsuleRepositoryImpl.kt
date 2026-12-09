@@ -15,9 +15,8 @@ import com.idiotfrogs.model.timecapsule.TimeCapsuleInviteCodeResponse
 import com.idiotfrogs.model.timecapsule.TimeCapsuleResponse
 import com.idiotfrogs.model.timecapsule.TimeCapsuleStatus
 import com.idiotfrogs.model.timecapsule.TimeCapsuleUnopenedContent
-import com.idiotfrogs.util.exception.AlreadyContributorException
-import com.idiotfrogs.util.exception.HostCannotLeaveException
 import com.idiotfrogs.model.timecapsule.WateringResponse
+import com.idiotfrogs.util.exception.HostCannotLeaveException
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -70,14 +69,7 @@ class TimeCapsuleRepositoryImpl @Inject constructor(
     }
 
     override suspend fun joinTimeCapsule(capsuleId: Long): TimeCapsuleResponse {
-        return try {
-            timeCapsuleDataSource.joinTimeCapsule(capsuleId)
-        } catch (exception: HttpException) {
-            if (exception.code() == ALREADY_CONTRIBUTOR_STATUS_CODE) {
-                throw AlreadyContributorException()
-            }
-            throw exception
-        }
+        return timeCapsuleDataSource.joinTimeCapsule(capsuleId)
     }
 
     override suspend fun requestCollaborator(body: PendingCollaboratorsRequest): JoinRequestResponse {
@@ -206,9 +198,7 @@ class TimeCapsuleRepositoryImpl @Inject constructor(
         return timeCapsuleDataSource.getUnopened()
     }
 
-
     companion object {
-        private const val ALREADY_CONTRIBUTOR_STATUS_CODE = 409
         private const val HOST_CANNOT_LEAVE_STATUS_CODE = 400
     }
 }
