@@ -89,7 +89,7 @@ class FriendViewModel @AssistedInject constructor(
             }
         }.onFailure {
             intent { reduce { state.copy(isLoading = false) } }
-            showErrorToast()
+            showErrorToast(it)
         }
     }
 
@@ -103,7 +103,7 @@ class FriendViewModel @AssistedInject constructor(
             }
         }.onFailure {
             intent { reduce { state.copy(isLoading = false) } }
-            showErrorToast()
+            showErrorToast(it)
         }
     }
 
@@ -122,11 +122,11 @@ class FriendViewModel @AssistedInject constructor(
                 }
             }.onFailure {
                 intent { reduce { state.copy(isLoading = false) } }
-                showErrorToast()
+                showErrorToast(it)
             }
         }.onFailure {
             intent { reduce { state.copy(isLoading = false) } }
-            showErrorToast()
+            showErrorToast(it)
         }
     }
 
@@ -145,11 +145,11 @@ class FriendViewModel @AssistedInject constructor(
                 }
             }.onFailure {
                 intent { reduce { state.copy(isLoading = false) } }
-                showErrorToast()
+                showErrorToast(it)
             }
         }.onFailure {
             intent { reduce { state.copy(isLoading = false) } }
-            showErrorToast()
+            showErrorToast(it)
         }
     }
 
@@ -180,7 +180,7 @@ class FriendViewModel @AssistedInject constructor(
             }
         }.onFailure {
             intent { reduce { state.copy(isLoading = false) } }
-            showErrorToast()
+            showErrorToast(it)
         }
     }
 

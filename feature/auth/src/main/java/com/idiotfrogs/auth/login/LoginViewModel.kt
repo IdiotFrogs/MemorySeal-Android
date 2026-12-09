@@ -47,12 +47,12 @@ class LoginViewModel @Inject constructor(
                     }
                 }.onFailure {
                     intent { reduce { state.copy(isLoading = false) } }
-                    showErrorToast()
+                    showErrorToast(it)
                 }
             } catch (throwable: Throwable) {
                 intent { reduce { state.copy(isLoading = false) } }
                 if (throwable !is LoginCancelledException && throwable !is CancellationException) {
-                    showErrorToast()
+                    showErrorToast(throwable)
                 }
                 throw throwable
             }

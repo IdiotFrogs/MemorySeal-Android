@@ -3,7 +3,8 @@ package com.idiotfrogs.app_link
 import android.net.Uri
 import com.idiotfrogs.domain.usecase.timecapsule.GetTimeCapsuleInviteCodeUseCase
 import com.idiotfrogs.domain.usecase.timecapsule.JoinTimeCapsuleUseCase
-import com.idiotfrogs.util.exception.AlreadyContributorException
+import com.idiotfrogs.network.util.readServerError
+import java.net.HttpURLConnection.HTTP_CONFLICT
 import javax.inject.Inject
 
 class AppLinkManager @Inject constructor(
@@ -38,17 +39,16 @@ class AppLinkManager @Inject constructor(
         }
     }
 
-    suspend fun joinInvite(capsuleId: Long): Result<JoinInviteResult> =
+    suspend fun joinInvite(capsuleId: Long): JoinInviteResult =
         joinTimeCapsuleUseCase(capsuleId).fold(
-            onSuccess = {
-                Result.success<JoinInviteResult>(JoinInviteResult.Joined)
-            },
-            onFailure = { exception ->
-                when (exception) {
-                    is AlreadyContributorException -> {
-                        Result.success<JoinInviteResult>(JoinInviteResult.AlreadyJoined)
-                    }
-                    else -> Result.failure(exception)
+            onSuccess = { JoinInviteResult.Joined },
+            onFailure = { error ->
+                val serverError = error.readServerError()
+
+                if (serverError?.httpStatus == HTTP_CONFLICT && serverError.code == "ALREADY_CONTRIBUTOR") {
+                    JoinInviteResult.AlreadyJoined
+                } else {
+                    JoinInviteResult.Failed(serverError?.message)
                 }
             },
         )

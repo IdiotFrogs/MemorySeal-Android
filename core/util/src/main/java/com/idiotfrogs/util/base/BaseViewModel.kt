@@ -33,8 +33,10 @@ abstract class BaseViewModel<STATE: Any, SIDE_EFFECT: Any, ACTION> : ViewModel()
         safeScope.launch(block = block)
     }
 
-    protected fun showErrorToast() {
-        MSSideEffect.postSideEffect(AppSideEffect.ShowErrorToast)
+    protected fun showErrorToast(error: Throwable) = showErrorToast(listOf(error))
+
+    protected fun showErrorToast(errors: List<Throwable>) {
+        MSSideEffect.postSideEffect(AppSideEffect.ShowErrorToast(errors))
     }
 
     /** 화면 로드와 관련된 조회 API 호출 시 사용한다. 실패 할 경우 1회에 한하여 재 조회 한다. */

@@ -42,9 +42,14 @@ class ProfileViewModel @Inject constructor(
             val userResult = fetchWithRetry { getMyProfileUseCase() }
 
             intent {
-                if (userResult.isFailure) {
+                val error = userResult.exceptionOrNull()
+                if (error != null) {
                     reduce { state.copy(isLoading = false) }
-                    if (state.data == null) postSideEffect(ProfileSideEffect.NavigateToBack) else showErrorToast()
+                    if (state.data == null) {
+                        postSideEffect(ProfileSideEffect.NavigateToBack)
+                    } else {
+                        showErrorToast(error)
+                    }
                 } else {
                     reduce {
                         state.copy(
@@ -65,7 +70,7 @@ class ProfileViewModel @Inject constructor(
                         postSideEffect(ProfileSideEffect.NavigateToLogin)
                     }
                 }
-                .onFailure { showErrorToast() }
+                .onFailure(::showErrorToast)
         }
     }
 
@@ -81,7 +86,7 @@ class ProfileViewModel @Inject constructor(
                     }
                 }.onFailure {
                     intent { reduce { state.copy(isLoading = false) } }
-                    showErrorToast()
+                    showErrorToast(it)
                 }
         }
     }
