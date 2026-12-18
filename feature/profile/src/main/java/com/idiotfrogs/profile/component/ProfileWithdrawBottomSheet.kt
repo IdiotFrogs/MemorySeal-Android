@@ -41,7 +41,7 @@ fun BoxScope.ProfileWithdrawBottomSheet(
                 .focusRequester(focusRequester),
             title = "회원탈퇴",
             subtitle = "메실 회원을 탈퇴를 위해 \"회원탈퇴\"를 입력해주세요.",
-            content = "티켓에 저장된 내용은 삭제되지 않습니다.",
+            content = "캡슐에 저장된 내용은 삭제되지 않습니다.",
             textFieldState = textFieldState,
             hint = "",
             primaryButtonEnabled = textFieldState.text == "회원탈퇴",

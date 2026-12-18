@@ -70,7 +70,7 @@ fun OpenInteraction(
     ) {
         Spacer(modifier = Modifier.height(84.dp))
         MSText(
-            text = "티켓을 열어서\n추억을 확인해보세요!",
+            text = "캡슐을 열어서\n추억을 확인해보세요!",
             fontWeight = FontWeight.Bold,
             fontSize = 24.dp,
             color = MSTheme.color.black,
@@ -278,7 +278,7 @@ fun OpenAnimation(
             onClick = confirmClick
         ) {
             MSText(
-                text = "추억 메시지 확인",
+                text = "편지 확인",
                 fontSize = 16.dp,
                 color = MSTheme.color.white,
                 fontWeight = FontWeight.Bold

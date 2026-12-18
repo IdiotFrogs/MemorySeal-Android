@@ -98,7 +98,7 @@ fun HomeRemindBanner(
 private fun HomeRemindBannerPreview() {
     HomeRemindBanner(
         title = "여름에 남긴 추억",
-        content = "작년 여름에 남긴 티켓을 다시 열어보세요.",
+        content = "작년 여름에 남긴 캡슐을 다시 열어보세요.",
         mainImageUrl = ""
     )
 }

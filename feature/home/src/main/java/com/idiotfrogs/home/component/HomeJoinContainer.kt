@@ -34,7 +34,7 @@ fun BoxScope.HomeJoinContainer(
 
     if (isShow) {
         MSActionContainer(
-            title = "참여코드를 입력해 타임 티켓에 합류해 보세요!",
+            title = "참여코드를 입력해 타임 캡슐에 합류해 보세요!",
             hint = "예. #23923",
             textFieldState = textFieldState,
             primaryButtonText = "합류",

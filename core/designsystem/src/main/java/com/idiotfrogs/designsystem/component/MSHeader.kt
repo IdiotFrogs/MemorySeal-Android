@@ -66,7 +66,7 @@ fun MSDetailHeader(
 fun MSDetailHeaderPreview() {
     Column {
         MSDetailHeader(
-            title = "타임 티켓 생성하기",
+            title = "타임 캡슐 생성하기",
             navigateToBack = {}
         )
         Spacer(Modifier.height(30.dp))

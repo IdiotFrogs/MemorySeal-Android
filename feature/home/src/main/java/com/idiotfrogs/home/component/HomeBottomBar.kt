@@ -185,7 +185,7 @@ fun HomeBottomBar(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             MSText(
-                                text = "오픈된 티켓",
+                                text = "오픈된 캡슐",
                                 color = if (selectedMenu == BottomMenu.OPENED) {
                                     MSTheme.color.white
                                 } else {
@@ -234,7 +234,7 @@ private fun HomeBottomBarPreview() {
     val menuList by remember {
         mutableStateOf(
             listOf(
-                MSMenuFabModel("새 티켓 생성하기") { expanded = false },
+                MSMenuFabModel("타임 캡슐 생성하기") { expanded = false },
                 MSMenuFabModel("참여코드로 합류하기") { expanded = false },
             )
         )
@@ -260,7 +260,7 @@ private fun HomeBottomBarExpandedPreview() {
             showDim = true,
             fabMenuList = FabMenuList(
                 listOf(
-                    MSMenuFabModel("새 티켓 생성하기") {},
+                    MSMenuFabModel("타임 캡슐 생성하기") {},
                     MSMenuFabModel("참여코드로 합류하기") {},
                 ),
             ),

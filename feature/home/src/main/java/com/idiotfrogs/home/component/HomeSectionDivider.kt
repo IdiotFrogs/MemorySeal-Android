@@ -43,5 +43,5 @@ fun HomeSectionDivider(
 @Preview(showBackground = true)
 @Composable
 private fun HomeSectionDividerPreview() {
-    HomeSectionDivider(sectionName = "묻은 티켓")
+    HomeSectionDivider(sectionName = "묻은 타임 캡슐")
 }

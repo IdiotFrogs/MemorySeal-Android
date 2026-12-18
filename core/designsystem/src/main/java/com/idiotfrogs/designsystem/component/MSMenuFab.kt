@@ -150,7 +150,7 @@ private fun MSMenuFabPreview() {
     var expanded by remember { mutableStateOf(false) }
     val menuList = listOf(
         MSMenuFabModel(
-            text = "새 티켓 생성하기",
+            text = "타임 캡슐 생성하기",
             onClick = {}
         ),
         MSMenuFabModel(
@@ -187,7 +187,7 @@ private fun MSMenuFabExpandedPreview() {
             hasFab = true,
             offset = DpOffset(0.dp, (-16).dp),
             menuList = listOf(
-                MSMenuFabModel("새 티켓 생성하기") {},
+                MSMenuFabModel("타임 캡슐 생성하기") {},
                 MSMenuFabModel("참여코드로 합류하기") {},
             ),
             onClick = {},

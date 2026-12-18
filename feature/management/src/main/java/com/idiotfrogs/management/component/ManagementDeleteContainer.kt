@@ -38,7 +38,7 @@ fun BoxScope.ManagementDeleteContainer(
 
     if (isShow) {
         MSActionContainer(
-            title = "삭제를 위해 티켓 이름\n\"$capsuleTitle\"을/를 입력해주세요.",
+            title = "삭제를 위해 캡슐 이름\n\"$capsuleTitle\"을/를 입력해주세요.",
             hint = capsuleTitle,
             textFieldState = textFieldState,
             primaryButtonText = "삭제",
