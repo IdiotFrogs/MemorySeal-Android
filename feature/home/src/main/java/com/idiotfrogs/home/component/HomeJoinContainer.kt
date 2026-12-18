@@ -2,6 +2,7 @@ package com.idiotfrogs.home.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -42,6 +43,7 @@ fun BoxScope.HomeJoinContainer(
             onPrimaryClick = onJoin,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
                 .focusRequester(focusRequester),
             secondaryButtonWeight = 1f,
             primaryButtonWeight = 3f,
