@@ -8,11 +8,8 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.tooling.preview.Preview
 import com.idiotfrogs.designsystem.component.MSActionContainer
 import com.idiotfrogs.designsystem.theme.MSTheme
@@ -24,12 +21,9 @@ fun BoxScope.HomeJoinContainer(
     onCancel: () -> Unit,
     onJoin: () -> Unit,
 ) {
-    val focusRequester = remember { FocusRequester() }
-
     LaunchedEffect(isShow) {
         if (isShow) {
             textFieldState.setTextAndPlaceCursorAtEnd("")
-            focusRequester.requestFocus()
         }
     }
 
@@ -43,8 +37,7 @@ fun BoxScope.HomeJoinContainer(
             onPrimaryClick = onJoin,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .focusRequester(focusRequester),
+                .navigationBarsPadding(),
             secondaryButtonWeight = 1f,
             primaryButtonWeight = 3f,
             primaryTextColor = if (textFieldState.text.isNotEmpty()) MSTheme.color.white else MSTheme.color.greyG3,
