@@ -110,7 +110,7 @@ private fun CreateScreen(
                 .padding(horizontal = 20.dp)
         ) {
             MSDetailHeader(
-                title = "타임 티켓 생성",
+                title = "타임 캡슐 생성",
                 paddingValues = PaddingValues(vertical = 16.dp),
                 navigateToBack = { onAction(CreateAction.BackClicked) }
             )

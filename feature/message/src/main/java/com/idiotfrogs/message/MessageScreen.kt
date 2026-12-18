@@ -242,7 +242,7 @@ fun MessageScreen(
                 .systemBarsPadding(),
         ) {
             MSDetailHeader(
-                title = "나의 추억 메시지",
+                title = "내가 담은 편지",
                 fontSize = 18.dp,
                 titleColor = MSTheme.color.greyG5,
                 lineHeight = 24.dp.toSp(),

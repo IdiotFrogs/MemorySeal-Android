@@ -26,7 +26,8 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:theme="@style/Theme.MemorySeal"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

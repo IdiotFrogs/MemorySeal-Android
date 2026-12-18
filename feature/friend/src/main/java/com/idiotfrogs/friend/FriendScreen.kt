@@ -103,7 +103,7 @@ fun FriendRoute(
                     type = "text/plain"
                     putExtra(
                         Intent.EXTRA_TEXT,
-                        "내가 만든 타임 티켓에 함께해줘! " +
+                        "내가 만든 타임 캡슐에 함께해줘! " +
                             "아래 링크로 참여 요청을 보내면 타임 캡슐에 합류할 수 있어요. " +
                             event.inviteLink,
                     )

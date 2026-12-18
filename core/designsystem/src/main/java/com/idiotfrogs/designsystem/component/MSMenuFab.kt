@@ -1,6 +1,7 @@
 package com.idiotfrogs.designsystem.component
 
 import android.annotation.SuppressLint
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupProperties
 import com.idiotfrogs.designsystem.model.MSMenuFabModel
 import com.idiotfrogs.designsystem.theme.MSTheme
 import com.idiotfrogs.designsystem.util.rememberPressState
@@ -57,6 +59,8 @@ fun MSMenuFab(
     onClick: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    BackHandler(enabled = expanded, onBack = onDismiss)
+
     Box(
         modifier = modifier,
         contentAlignment = Alignment.BottomEnd
@@ -69,6 +73,7 @@ fun MSMenuFab(
             offset = offset,
             expanded = expanded,
             onDismissRequest = onDismiss,
+            properties = PopupProperties(focusable = false),
             shadowElevation = 0.dp,
             shape = RoundedCornerShape(12.dp),
             containerColor = Color.Transparent
@@ -150,7 +155,7 @@ private fun MSMenuFabPreview() {
     var expanded by remember { mutableStateOf(false) }
     val menuList = listOf(
         MSMenuFabModel(
-            text = "새 티켓 생성하기",
+            text = "타임 캡슐 생성하기",
             onClick = {}
         ),
         MSMenuFabModel(
@@ -187,7 +192,7 @@ private fun MSMenuFabExpandedPreview() {
             hasFab = true,
             offset = DpOffset(0.dp, (-16).dp),
             menuList = listOf(
-                MSMenuFabModel("새 티켓 생성하기") {},
+                MSMenuFabModel("타임 캡슐 생성하기") {},
                 MSMenuFabModel("참여코드로 합류하기") {},
             ),
             onClick = {},
