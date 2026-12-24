@@ -35,7 +35,7 @@ fun HomeHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         MSText(
-            text = if (selectedMenu == BottomMenu.HOME) "홈" else "오픈된 티켓",
+            text = if (selectedMenu == BottomMenu.HOME) "홈" else "오픈된 캡슐",
             fontSize = 24.dp,
             fontWeight = FontWeight.Bold,
             color = MSTheme.color.greyG5

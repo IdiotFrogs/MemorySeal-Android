@@ -19,10 +19,11 @@ public fun com.idiotfrogs.tutorial.TutorialRoute(viewModel: com.idiotfrogs.tutor
     - viewModel: UNSTABLE (has mutable properties or unstable members)
 
 @Composable
-public fun com.idiotfrogs.tutorial.TutorialScreen(onComplete: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.idiotfrogs.tutorial.TutorialScreen(initialPage: kotlin.Int, onComplete: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - initialPage: STABLE (primitive type)
     - onComplete: STABLE (function type)
 
 @Composable

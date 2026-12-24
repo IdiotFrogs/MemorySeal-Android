@@ -170,7 +170,7 @@ fun HomeScreen(
         mutableStateOf(
             FabMenuList(
                 listOf(
-                    MSMenuFabModel("새 티켓 생성하기") {
+                    MSMenuFabModel("타임캡슐 생성하기") {
                         expanded = false
                         onAction.invoke(HomeAction.CreateClicked)
                     },
@@ -281,7 +281,7 @@ fun HomeScreen(
                                                         )
                                                     }
                                                     .padding(horizontal = (22.5).dp, vertical = 20.dp),
-                                                sectionName = "타임 티켓"
+                                                sectionName = "타임 캡슐"
                                             )
                                         }
                                         itemsIndexed(data.beforeBuried) { index, item ->
@@ -322,7 +322,7 @@ fun HomeScreen(
                                                         top = if (data.beforeBuried.isEmpty()) 0.dp else 40.dp,
                                                         bottom = 15.dp
                                                     ),
-                                                sectionName = "오픈 예정 티켓"
+                                                sectionName = "묻은 타임 캡슐"
                                             )
                                         }
                                         itemsIndexed(data.buried) { index, item ->

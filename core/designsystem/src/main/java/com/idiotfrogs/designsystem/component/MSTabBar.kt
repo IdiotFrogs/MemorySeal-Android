@@ -114,7 +114,7 @@ private fun MSTabItem(
 @Composable
 private fun MSTabBarPreview() {
     MSTabBar(
-        tabs = listOf("보관 중", "열어본 티켓"),
+        tabs = listOf("보관 중", "열어본 캡슐"),
         showBorder = true,
         selectedIndex = 1,
         onClick = {},

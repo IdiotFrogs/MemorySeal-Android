@@ -87,16 +87,12 @@ jobs:
   ui-screenshots:
     if: >-
       github.event_name == 'pull_request' &&
-      github.base_ref == 'develop' &&
-      vars.UI_BASELINE_RUN_ID != ''
+      github.base_ref == 'develop'
     runs-on: ubuntu-24.04
     permissions:
-      actions: read
       contents: read
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-java@v4
         with:
           java-version: '21'
@@ -111,23 +107,18 @@ jobs:
         run: |
           printf '%s\n' "$LOCAL_PROPERTIES" > local.properties
           printf '%s\n' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-      - name: Restore approved screenshot baseline
-        uses: actions/download-artifact@v4
-        with:
-          name: roborazzi-ubuntu-baseline
-          run-id: ${{ vars.UI_BASELINE_RUN_ID }}
-          github-token: ${{ github.token }}
-          path: .
-      - name: Compare screenshots
-        run: ./gradlew compareRoborazziDebug :app:compareRoborazziProdDebug --continue --max-workers=2
-      - name: Upload comparison results
-        if: ${{ !cancelled() }}
+      - name: Verify checked-in screenshots
+        id: verify_screenshots
+        run: ./gradlew verifyRoborazziDebug :app:verifyRoborazziProdDebug --continue --max-workers=2
+      - name: Upload screenshot diffs
+        if: ${{ failure() && steps.verify_screenshots.outcome == 'failure' }}
         uses: actions/upload-artifact@v4
         with:
           name: roborazzi-results
           path: |
-            **/build/test-results/roborazzi/*/results-summary.json
             **/build/outputs/roborazzi/**/*_compare.png
+            **/build/outputs/roborazzi/**/*_actual.png
+          if-no-files-found: ignore
 
   notify:
     runs-on: ubuntu-latest

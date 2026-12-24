@@ -81,7 +81,7 @@ fun ManagementRoute(
 
     if (showCannotExitDialog) {
         MSTitleDialog(
-            title = "방장은 방장 권한을 위임 혹은 티켓에 아무도 없을때 티켓을 나가실 수 있어요.",
+            title = "방장은 방장 권한을 위임 혹은 캡슐에 아무도 없을때 캡슐을 나가실 수 있어요.",
             onConfirm = { showCannotExitDialog = false },
             onCancel = { showCannotExitDialog = false },
             content = { /** 없음 */ }
@@ -116,7 +116,7 @@ fun ManagementScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             MSDetailHeader(
-                title = "티켓 관리",
+                title = "캡슐 관리",
                 fontSize = 20.dp,
                 navigateToBack = { onAction(ManagementAction.BackClicked) },
                 paddingValues = PaddingValues(horizontal = 0.dp, vertical = 16.dp)
@@ -181,7 +181,7 @@ fun ManagementScreen(
                     )
                 }
                 MSText(
-                    text = "티켓 나가기",
+                    text = "타임 캡슐 나가기",
                     fontSize = 16.dp,
                     fontWeight = FontWeight.SemiBold,
                     color = MSTheme.color.greyG4
@@ -214,7 +214,7 @@ fun ManagementScreen(
                     )
                 }
                 MSText(
-                    text = "티켓 삭제",
+                    text = "캡슐 삭제",
                     fontSize = 16.dp,
                     fontWeight = FontWeight.SemiBold,
                     color = MSTheme.color.greyG4
@@ -237,7 +237,7 @@ fun ManagementScreen(
         )
         if (showExitDialog) {
             MSTitleDialog(
-                title = "정말 티켓을 나가시겠습니까?",
+                title = "정말 캡슐을 나가시겠습니까?",
                 onConfirm = {
                     showExitDialog = false
                     onAction.invoke(ManagementAction.LeaveCapsuleConfirmed(capsuleId))

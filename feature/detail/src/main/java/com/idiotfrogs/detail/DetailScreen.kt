@@ -162,7 +162,7 @@ fun DetailScreen(
             header = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     MSText(
-                        text = "티켓 오픈일 설정  ·  ",
+                        text = "캡슐 오픈일 설정  ·  ",
                         fontSize = 20.dp,
                     )
                     MSText(
@@ -183,7 +183,7 @@ fun DetailScreen(
         ) {
             Spacer(Modifier.height(8.dp))
             MSText(
-                text = "한번 묻은 티켓은 오픈일까지 다시 오픈,\n수정 할 수 없습니다.",
+                text = "한번 묻은 캡슐은 오픈일까지 다시 오픈,\n수정 할 수 없습니다.",
                 fontSize = 14.dp,
                 fontWeight = FontWeight.Normal,
                 color = MSTheme.color.greyG3,
@@ -222,7 +222,7 @@ fun DetailScreen(
                     text = if (toastState == DetailScreenActionState.ALREADY_BURIED) {
                         "이미 묻은 타임캡슐에는 추억을 남길 수 없어요."
                     } else {
-                        "티켓 묻기에 실패했어요."
+                        "캡슐 묻기에 실패했어요."
                     },
                     color = MSTheme.color.white,
                 )
@@ -345,7 +345,7 @@ fun DetailScreen(
 
                     MSText(
                         modifier = Modifier.weight(1f),
-                        text = "티켓이 오픈되었어요!",
+                        text = "캡슐이 오픈되었어요!",
                         fontSize = 14.dp,
                         color = MSTheme.color.white,
                     )
@@ -421,7 +421,7 @@ fun DetailScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             MSText(
-                                text = "티켓 묻기",
+                                text = "캡슐 묻기",
                                 fontSize = 14.dp,
                                 color = MSTheme.color.greyG5,
                             )
@@ -433,7 +433,7 @@ fun DetailScreen(
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             ) {
                                 MSText(
-                                    text = "티켓 묻기",
+                                    text = "캡슐 묻기",
                                     fontSize = 12.dp,
                                     color = MSTheme.color.white,
                                 )
@@ -472,7 +472,7 @@ fun DetailScreen(
                         ) {
                             MSText(
                                 modifier = Modifier.weight(1f),
-                                text = "티켓이 열릴때까지 매실 나무에\n 물을 주면 보상을 드려요.",
+                                text = "캡슐이 열릴때까지 매실 나무에\n 물을 주면 보상을 드려요.",
                                 fontSize = 16.dp,
                                 color = MSTheme.color.greyG5,
                             )
@@ -513,7 +513,7 @@ fun DetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MSText(
-                        text = "나의 추억 메시지",
+                        text = "내가 담은 편지",
                         color = MSTheme.color.greyG4,
                     )
                     Image(

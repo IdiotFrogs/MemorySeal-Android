@@ -53,8 +53,8 @@ fun HomeEmptyScreen(
             ) {
                 MSText(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-                    text = (if (selectedMenu == BottomMenu.HOME) "생성한 티켓" else "오픈된 티켓") +
-                            "이 없습니다\n버튼을 눌러서 티켓을 추가해 보세요",
+                    text = (if (selectedMenu == BottomMenu.HOME) "생성한 캡슐" else "오픈된 캡슐") +
+                            "이 없습니다\n버튼을 눌러서 캡슐을 추가해 보세요",
                     fontSize = 16.dp,
                     fontWeight = FontWeight.Normal,
                     color = MSTheme.color.greyG4,
