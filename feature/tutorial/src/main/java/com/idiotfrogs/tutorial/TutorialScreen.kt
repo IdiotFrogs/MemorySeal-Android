@@ -58,8 +58,16 @@ fun TutorialRoute(
 fun TutorialScreen(
     onComplete: () -> Unit,
 ) {
+    TutorialScreen(initialPage = 0, onComplete = onComplete)
+}
+
+@Composable
+private fun TutorialScreen(
+    initialPage: Int,
+    onComplete: () -> Unit,
+) {
     val pages = remember { TutorialPage.entries }
-    val pagerState = rememberPagerState { pages.size }
+    val pagerState = rememberPagerState(initialPage = initialPage) { pages.size }
     val scope = rememberCoroutineScope()
     val isLastPage = pagerState.currentPage == pages.lastIndex
 
@@ -182,4 +190,10 @@ private fun TutorialPageContent(page: TutorialPage) {
 @Composable
 private fun TutorialScreenPreview() {
     TutorialScreen(onComplete = {})
+}
+
+@Preview(heightDp = 800)
+@Composable
+private fun TutorialInviteScreenPreview() {
+    TutorialScreen(initialPage = TutorialPage.INVITE.ordinal, onComplete = {})
 }
