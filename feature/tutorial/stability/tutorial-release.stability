@@ -26,6 +26,14 @@ public fun com.idiotfrogs.tutorial.TutorialScreen(onComplete: kotlin.Function0<k
     - onComplete: STABLE (function type)
 
 @Composable
+private fun com.idiotfrogs.tutorial.TutorialScreen(initialPage: kotlin.Int, onComplete: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - initialPage: STABLE (primitive type)
+    - onComplete: STABLE (function type)
+
+@Composable
 public fun com.idiotfrogs.tutorial.component.TutorialPageIndicator(pageCount: kotlin.Int, currentPage: kotlin.Int, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
