@@ -56,14 +56,7 @@ fun TutorialRoute(
 
 @Composable
 fun TutorialScreen(
-    onComplete: () -> Unit,
-) {
-    TutorialScreen(initialPage = 0, onComplete = onComplete)
-}
-
-@Composable
-private fun TutorialScreen(
-    initialPage: Int,
+    initialPage: Int = 0,
     onComplete: () -> Unit,
 ) {
     val pages = remember { TutorialPage.entries }
