@@ -170,7 +170,7 @@ fun HomeScreen(
         mutableStateOf(
             FabMenuList(
                 listOf(
-                    MSMenuFabModel("타임 캡슐 생성하기") {
+                    MSMenuFabModel("타임캡슐 생성하기") {
                         expanded = false
                         onAction.invoke(HomeAction.CreateClicked)
                     },

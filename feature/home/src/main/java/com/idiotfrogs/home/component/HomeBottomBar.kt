@@ -234,7 +234,7 @@ private fun HomeBottomBarPreview() {
     val menuList by remember {
         mutableStateOf(
             listOf(
-                MSMenuFabModel("타임 캡슐 생성하기") { expanded = false },
+                MSMenuFabModel("타임캡슐 생성하기") { expanded = false },
                 MSMenuFabModel("참여코드로 합류하기") { expanded = false },
             )
         )
@@ -260,7 +260,7 @@ private fun HomeBottomBarExpandedPreview() {
             showDim = true,
             fabMenuList = FabMenuList(
                 listOf(
-                    MSMenuFabModel("타임 캡슐 생성하기") {},
+                    MSMenuFabModel("타임캡슐 생성하기") {},
                     MSMenuFabModel("참여코드로 합류하기") {},
                 ),
             ),

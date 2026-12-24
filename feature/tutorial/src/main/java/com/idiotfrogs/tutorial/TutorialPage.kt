@@ -14,14 +14,14 @@ enum class TutorialPage(
 ) {
     CREATE(
         illustration = R.drawable.img_tutorial_1,
-        title = "함께 열 타임 캡슐을 만들어요",
+        title = "함께 열 타임캡슐을 만들어요",
         body = "+ 버튼을 눌러 새 캡슐을 만들거나\n친구에게 받은 참여 코드로 합류할 수 있어요.",
         buttonLabel = "다음",
     ),
     INVITE(
         illustration = R.drawable.img_tutorial_2,
-        title = "친구를 캡슐에 초대해요",
-        body = "참여 코드나 초대 링크를 보내면\n친구가 바로 캡슐에 들어올 수 있어요.",
+        title = "친구를 타임캡슐에 초대해요",
+        body = "참여 코드나 초대 링크를 보내면\n친구가 바로 타임캡슐에 들어올 수 있어요.",
         buttonLabel = "다음",
     ),
     MESSAGE(
