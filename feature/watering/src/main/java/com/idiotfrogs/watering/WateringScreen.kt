@@ -174,7 +174,7 @@ fun WateringScreen(
         )
         Spacer(modifier = Modifier.height(24.dp))
         MSText(
-            text = "타임 캡슐에 물을 주다보면\n메실 나무가 자라나요!",
+            text = "타임캡슐에 물을 주다보면\n메실 나무가 자라나요!",
             fontWeight = FontWeight.Bold,
             fontSize = 16.dp,
             color = MSTheme.color.greyG5,

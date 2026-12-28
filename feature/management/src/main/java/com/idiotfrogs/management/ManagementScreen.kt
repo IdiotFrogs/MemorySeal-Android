@@ -181,7 +181,7 @@ fun ManagementScreen(
                     )
                 }
                 MSText(
-                    text = "타임 캡슐 나가기",
+                    text = "타임캡슐 나가기",
                     fontSize = 16.dp,
                     fontWeight = FontWeight.SemiBold,
                     color = MSTheme.color.greyG4
