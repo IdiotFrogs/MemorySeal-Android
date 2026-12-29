@@ -11,9 +11,17 @@ env:
 
 jobs:
   record:
+    if: >-
+      github.ref_type == 'branch' &&
+      !contains(fromJSON('["main", "master", "develop", "release"]'), github.ref_name) &&
+      !startsWith(github.ref_name, 'release/')
     runs-on: ubuntu-24.04
+    outputs:
+      has_changes: ${{ steps.patch.outputs.has_changes }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           java-version: '21'
@@ -26,11 +34,66 @@ jobs:
         run: |
           printf '%s\n' "$LOCAL_PROPERTIES" > local.properties
           printf '%s\n' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-      - name: Record screenshot baseline candidate
-        run: ./gradlew recordRoborazziDebug :app:recordRoborazziProdDebug --max-workers=2
-      - name: Upload screenshot baseline candidate
+      - name: Record screenshots
+        run: >-
+          ./gradlew recordRoborazziDebug :app:recordRoborazziProdDebug
+          -Proborazzi.cleanupOldScreenshots=true --rerun-tasks --max-workers=2
+      - name: Create baseline patch
+        id: patch
+        run: |
+          baseline_paths=':(glob)**/src/test/screenshots/*.png'
+          git add -A -- "$baseline_paths"
+          if ! git diff --cached --quiet -- "$baseline_paths"; then
+            git diff --cached --binary --full-index -- "$baseline_paths" > "$RUNNER_TEMP/roborazzi-baseline.patch"
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload baseline patch
+        if: steps.patch.outputs.has_changes == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: roborazzi-ubuntu-baseline
-          path: '**/src/test/screenshots/*.png'
+          name: roborazzi-baseline-update
+          path: ${{ runner.temp }}/roborazzi-baseline.patch
           if-no-files-found: error
+
+  publish:
+    needs: record
+    if: needs.record.outputs.has_changes == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: roborazzi-baseline-update
+          path: ${{ runner.temp }}
+      - name: Commit baseline PNGs
+        run: |
+          git apply --index --include='*/src/test/screenshots/*.png' "$RUNNER_TEMP/roborazzi-baseline.patch"
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m ':camera_flash: Roborazzi 기준 이미지 갱신'
+      - name: Push baselines to the selected branch
+        env:
+          BASELINE_PUSH_TOKEN: ${{ secrets.ROBORAZZI_BASELINE_PAT }}
+        run: |
+          if [[ -z "$BASELINE_PUSH_TOKEN" ]]; then
+            echo "::error::Set the ROBORAZZI_BASELINE_PAT Actions secret before pushing baselines."
+            exit 1
+          fi
+
+          # Authenticate only this step so the PAT never reaches the record job.
+          auth=$(printf 'x-access-token:%s' "$BASELINE_PUSH_TOKEN" | base64 | tr -d '\n')
+          printf '::add-mask::%s\n' "$auth"
+          unset BASELINE_PUSH_TOKEN
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.${GITHUB_SERVER_URL}/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+
+          remote=$(git ls-remote --exit-code --refs origin "$GITHUB_REF")
+          if [[ "${remote%%$'\t'*}" != "$GITHUB_SHA" ]]; then
+            echo "::error::The branch changed while recording. Run this workflow again."
+            exit 1
+          fi
+          git push origin "HEAD:$GITHUB_REF"

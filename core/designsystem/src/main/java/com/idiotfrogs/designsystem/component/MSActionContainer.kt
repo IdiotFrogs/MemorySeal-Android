@@ -83,6 +83,7 @@ fun MSActionContainer(
             hint = hint,
             focusedBorderColor = focusedBorderColor,
             unfocusedBorderColor = unfocusedBorderColor,
+            autoFocus = true,
         )
         Spacer(modifier = Modifier.height(24.dp))
         Row(
@@ -203,6 +204,7 @@ fun MSActionContainer(
             hint = hint,
             focusedBorderColor = focusedBorderColor,
             unfocusedBorderColor = unfocusedBorderColor,
+            autoFocus = true,
         )
         Spacer(modifier = Modifier.height(24.dp))
         Row(
