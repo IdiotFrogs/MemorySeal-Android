@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.idiotfrogs.designsystem.component.MSAnnotatedText
@@ -162,7 +163,7 @@ fun DetailScreen(
             header = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     MSText(
-                        text = "티켓 오픈일 설정  ·  ",
+                        text = "캡슐 오픈일 설정  ·  ",
                         fontSize = 20.dp,
                     )
                     MSText(
@@ -183,7 +184,7 @@ fun DetailScreen(
         ) {
             Spacer(Modifier.height(8.dp))
             MSText(
-                text = "한번 묻은 티켓은 오픈일까지 다시 오픈,\n수정 할 수 없습니다.",
+                text = "한번 묻은 캡슐은 오픈일까지 다시 오픈,\n수정 할 수 없습니다.",
                 fontSize = 14.dp,
                 fontWeight = FontWeight.Normal,
                 color = MSTheme.color.greyG3,
@@ -222,7 +223,7 @@ fun DetailScreen(
                     text = if (toastState == DetailScreenActionState.ALREADY_BURIED) {
                         "이미 묻은 타임캡슐에는 추억을 남길 수 없어요."
                     } else {
-                        "티켓 묻기에 실패했어요."
+                        "캡슐 묻기에 실패했어요."
                     },
                     color = MSTheme.color.white,
                 )
@@ -345,7 +346,7 @@ fun DetailScreen(
 
                     MSText(
                         modifier = Modifier.weight(1f),
-                        text = "티켓이 오픈되었어요!",
+                        text = "캡슐이 오픈되었어요!",
                         fontSize = 14.dp,
                         color = MSTheme.color.white,
                     )
@@ -412,43 +413,6 @@ fun DetailScreen(
             )
 
             when (status) {
-                TimeCapsuleStatus.BEFOREBURIED -> {
-                    if (isHost) {
-                        Spacer(Modifier.height(28.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            MSText(
-                                text = "티켓 묻기",
-                                fontSize = 14.dp,
-                                color = MSTheme.color.greyG5,
-                            )
-                            MSButton(
-                                onClick = { showBuryDialog = true },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MSTheme.color.greyG5,
-                                ),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            ) {
-                                MSText(
-                                    text = "티켓 묻기",
-                                    fontSize = 12.dp,
-                                    color = MSTheme.color.white,
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(28.dp))
-                        MSDashHorizontalDivider(
-                            thickness = 2.dp,
-                            dashWidth = 8.dp,
-                            gapWidth = 8.dp,
-                            color = MSTheme.color.greyG1,
-                        )
-                    }
-                }
-
                 TimeCapsuleStatus.BURIED -> {
                     Spacer(Modifier.height(28.dp))
                     Box(
@@ -472,7 +436,7 @@ fun DetailScreen(
                         ) {
                             MSText(
                                 modifier = Modifier.weight(1f),
-                                text = "티켓이 열릴때까지 매실 나무에\n 물을 주면 보상을 드려요.",
+                                text = "캡슐이 열릴때까지 매실 나무에\n 물을 주면 보상을 드려요.",
                                 fontSize = 16.dp,
                                 color = MSTheme.color.greyG5,
                             )
@@ -501,7 +465,7 @@ fun DetailScreen(
                     )
                 }
 
-                TimeCapsuleStatus.OPENED -> Unit
+                TimeCapsuleStatus.BEFOREBURIED, TimeCapsuleStatus.OPENED -> Unit
             }
 
             if (status != TimeCapsuleStatus.OPENED) {
@@ -513,7 +477,7 @@ fun DetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MSText(
-                        text = "나의 추억 메시지",
+                        text = "내가 담은 편지",
                         color = MSTheme.color.greyG4,
                     )
                     Image(
@@ -576,6 +540,65 @@ fun DetailScreen(
                         )
                     }
                 }
+            }
+
+            if (status == TimeCapsuleStatus.BEFOREBURIED && isHost) {
+                Spacer(Modifier.height(28.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_buried_shovel),
+                        contentDescription = null,
+                        modifier = Modifier.size(100.dp),
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        MSText(
+                            text = "캡슐 묻기",
+                            fontSize = 14.dp,
+                            fontWeight = FontWeight.Bold,
+                            color = MSTheme.color.greyG5,
+                            lineHeight = 14.sp,
+                            letterSpacing = 0.sp,
+                        )
+                        MSText(
+                            text = "캡슐 묻기를 하면 그뒤론 편지를 추가 및 수정 할 수 없어요.",
+                            fontSize = 12.dp,
+                            fontWeight = FontWeight.Normal,
+                            color = MSTheme.color.greyG3,
+                            lineHeight = 14.4.sp,
+                            letterSpacing = 0.sp,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    MSButton(
+                        onClick = { showBuryDialog = true },
+                        cornerRadius = 8.dp,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MSTheme.color.greyG5,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.5.dp),
+                    ) {
+                        MSText(
+                            text = "묻기",
+                            fontSize = 14.dp,
+                            fontWeight = FontWeight.Bold,
+                            color = MSTheme.color.white,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(28.dp))
+                MSDashHorizontalDivider(
+                    thickness = 2.dp,
+                    dashWidth = 8.dp,
+                    gapWidth = 8.dp,
+                    color = MSTheme.color.greyG1,
+                )
             }
 
             Spacer(Modifier.height(28.dp))

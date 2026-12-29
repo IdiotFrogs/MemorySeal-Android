@@ -17,11 +17,16 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -60,13 +65,27 @@ fun MSTextField(
     outputTransformation: OutputTransformation? = null,
     scrollState: ScrollState = rememberScrollState(),
     fillColor: Color? = null,
+    autoFocus: Boolean = false,
     leadingContent: (@Composable () -> Unit)? = null,
 ) {
     val (interactionSource, isFocused) = focusState
+    val focusModifier = if (autoFocus && enabled && !readOnly) {
+        val focusRequester = remember { FocusRequester() }
+        val keyboardController = LocalSoftwareKeyboardController.current
+
+        LaunchedEffect(focusRequester) {
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
+
+        Modifier.focusRequester(focusRequester)
+    } else {
+        Modifier
+    }
 
     BasicTextField(
         state = textFieldState,
-        modifier = modifier,
+        modifier = modifier.then(focusModifier),
         enabled = enabled,
         readOnly = readOnly,
         inputTransformation = inputTransformation,

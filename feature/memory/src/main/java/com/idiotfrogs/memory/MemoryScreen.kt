@@ -119,7 +119,7 @@ fun MemoryScreen(
             .systemBarsPadding(),
     ) {
         MSDetailHeader(
-            title = "추억 메시지",
+            title = "편지",
             navigateToBack = { onAction(MemoryAction.BackClicked) },
         )
 
